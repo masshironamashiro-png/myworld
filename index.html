@@ -16,12 +16,14 @@
 
     html, body {
       font-family: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #23201D;
+      background-color: #1F1C19;
       color: #2B2927;
       margin: 0;
       padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
       user-select: none;
-      overflow-x: hidden;
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -43,7 +45,7 @@
     canvas#worldCanvas {
       display: block;
       width: 100%;
-      height: auto;
+      height: 100%;
       touch-action: none;
     }
 
@@ -54,10 +56,10 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#23201D]">
-  <!-- ==================== 上部コンパクトバー ==================== -->
-  <header class="z-20 px-2 pt-2 pb-1.5 bg-[#23201D]/95 border-b border-white/10">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-1.5">
+<body class="flex flex-col bg-[#1F1C19]">
+  <!-- ==================== 上部コンパクトヘッダー ==================== -->
+  <header class="shrink-0 z-20 px-2 pt-1.5 pb-1 bg-[#25211D] border-b border-white/10">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-1.5">
       <div class="flex items-center gap-2 min-w-0">
         <button
           type="button"
@@ -75,13 +77,13 @@
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
-        <button type="button" id="quickCreateBtn" class="px-2.5 py-1.5 rounded-xl bg-[#E59A3C] text-white text-[11px] font-black shadow-[0_2px_0_#A6691E] whitespace-nowrap">
+        <button type="button" id="quickCreateBtn" class="px-2 py-1.5 rounded-xl bg-[#E59A3C] text-white text-[11px] font-black shadow-[0_2px_0_#A6691E] whitespace-nowrap">
           ✏️ きろく
         </button>
-        <button type="button" id="quickArchiveBtn" class="px-2.5 py-1.5 rounded-xl bg-[#FAF7F0] text-[#233D32] text-[11px] font-black whitespace-nowrap">
+        <button type="button" id="quickArchiveBtn" class="px-2 py-1.5 rounded-xl bg-[#FAF7F0] text-[#233D32] text-[11px] font-black whitespace-nowrap">
           🗂️ 一覧
         </button>
-        <button type="button" id="toggleBuildModeBtn" class="px-2.5 py-1.5 rounded-xl bg-[#38332E] text-[#F5E8C8] border border-white/15 text-[11px] font-black whitespace-nowrap">
+        <button type="button" id="toggleBuildModeBtn" class="px-2 py-1.5 rounded-xl bg-[#38332E] text-[#F5E8C8] border border-white/15 text-[11px] font-black whitespace-nowrap">
           🔨 もようがえ
         </button>
         <button type="button" id="toggleSoundBtn" class="w-8 h-8 rounded-xl bg-[#38332E] text-white border border-white/15 text-xs font-bold flex items-center justify-center" title="音ON/OFF">
@@ -90,57 +92,62 @@
       </div>
     </div>
 
-    <!-- 部屋切り替えタブバー -->
-    <div class="max-w-5xl mx-auto flex items-center gap-1.5 mt-1.5">
+    <!-- 部屋切り替えバー -->
+    <div class="max-w-6xl mx-auto flex items-center gap-1.5 mt-1">
       <div id="roomTabsBar" class="flex-1 flex gap-1 overflow-x-auto no-scrollbar"></div>
-      <button type="button" id="openAddRoomBtn" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#3E7B53] text-white text-[11px] font-black whitespace-nowrap">
+      <button type="button" id="openAddRoomBtn" class="shrink-0 px-2 py-1 rounded-lg bg-[#3E7B53] text-white text-[11px] font-black whitespace-nowrap">
         ＋ へや
       </button>
-      <button type="button" id="openCustomizeRoomBtn" class="shrink-0 px-2.5 py-1 rounded-lg bg-[#38332E] text-[#F5E8C8] border border-white/15 text-[11px] font-bold whitespace-nowrap">
-        🎨 テーマ・背景
+      <button type="button" id="openCustomizeRoomBtn" class="shrink-0 px-2 py-1 rounded-lg bg-[#38332E] text-[#F5E8C8] border border-white/15 text-[11px] font-bold whitespace-nowrap">
+        🎨 テーマ
       </button>
     </div>
   </header>
 
-  <!-- ==================== メイン：広大なドールハウス・秘密基地ビュー ==================== -->
-  <main class="flex-1 flex flex-col justify-between max-w-5xl w-full mx-auto px-2 pb-2 gap-1.5">
-    <!-- もようがえツールバー（もようがえON時のみ表示） -->
-    <div id="buildToolbar" class="hidden bg-[#322D28] text-white rounded-2xl border border-[#E59A3C]/60 p-2 space-y-1.5 pop-in">
-      <div class="flex items-center justify-between gap-2 flex-wrap px-1">
-        <div class="text-[11px] font-bold text-[#FFD58A]">
-          🔨 もようがえ中：家具をタップしてドラッグ移動！選択中の家具は動かしたり片付けたりできます
+  <!-- ==================== メイン：画面いっぱいのドールハウスビュー ==================== -->
+  <main class="flex-1 min-h-0 flex flex-col max-w-6xl w-full mx-auto px-1.5 sm:px-2 pt-1 pb-1.5 gap-1">
+    <!-- もようがえツールバー -->
+    <div id="buildToolbar" class="hidden shrink-0 bg-[#322D28] text-white rounded-2xl border border-[#E59A3C]/70 p-1.5 space-y-1 pop-in z-10">
+      <div class="flex items-center justify-between gap-1.5 flex-wrap px-1">
+        <div class="text-[10px] sm:text-[11px] font-bold text-[#FFD58A]">
+          🔨 ドラッグで上下左右に移動！選択中はボタンで微調整・撤去・作品飾り付けができます
         </div>
-        <div id="selectedFurnitureActions" class="hidden flex items-center gap-1">
-          <button type="button" id="moveFurnLeftBtn" class="px-2 py-0.5 rounded bg-white/15 text-xs font-bold">◀</button>
-          <button type="button" id="moveFurnRightBtn" class="px-2 py-0.5 rounded bg-white/15 text-xs font-bold">▶</button>
-          <button type="button" id="assignCardToFurnBtn" class="px-2 py-0.5 rounded bg-[#3E7B53] text-white text-[11px] font-bold">🖼️ 作品を飾る</button>
-          <button type="button" id="removeFurnBtn" class="px-2 py-0.5 rounded bg-[#C0392B] text-white text-[11px] font-bold">🗑️ 撤去</button>
+        <div id="selectedFurnitureActions" class="hidden flex items-center gap-1 flex-wrap">
+          <button type="button" id="moveFurnLeftBtn" class="px-1.5 py-0.5 rounded bg-white/15 text-xs font-bold">◀</button>
+          <button type="button" id="moveFurnRightBtn" class="px-1.5 py-0.5 rounded bg-white/15 text-xs font-bold">▶</button>
+          <button type="button" id="moveFurnUpBtn" class="px-1.5 py-0.5 rounded bg-white/15 text-xs font-bold">▲</button>
+          <button type="button" id="moveFurnDownBtn" class="px-1.5 py-0.5 rounded bg-white/15 text-xs font-bold">▼</button>
+          <button type="button" id="assignCardToFurnBtn" class="px-2 py-0.5 rounded bg-[#3E7B53] text-white text-[10px] font-bold">🖼️ 飾る</button>
+          <button type="button" id="removeFurnBtn" class="px-2 py-0.5 rounded bg-[#C0392B] text-white text-[10px] font-bold">🗑️ 撤去</button>
         </div>
       </div>
       <div id="furnitureCatalogBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
     </div>
 
-    <!-- キャンバスエリア -->
-    <div class="flex-1 flex items-center justify-center rounded-3xl overflow-hidden border-2 border-[#5A4E3F] shadow-2xl bg-[#1A1715]">
-      <canvas id="worldCanvas" width="960" height="440"></canvas>
+    <!-- フルサイズ・ドールハウスキャンバス -->
+    <div class="flex-1 min-h-0 rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#6A5C4B] bg-[#25211D] shadow-xl">
+      <canvas id="worldCanvas"></canvas>
     </div>
 
-    <!-- 下部コンパクト操作パッド -->
-    <div class="grid grid-cols-4 gap-1.5">
-      <button type="button" id="moveLeftBtn" class="py-2 rounded-xl bg-[#38332E] active:bg-[#4F4840] text-white border border-white/15 font-black text-xs">
-        ◀ ひだり
+    <!-- コントローラー風操作パッド（◀ ▶ ▲はしご/ジャンプ ✨しらべる） -->
+    <div class="shrink-0 grid grid-cols-5 gap-1.5 pt-0.5">
+      <button type="button" id="moveLeftBtn" class="py-2 rounded-xl bg-[#38332E] active:bg-[#524A42] text-white border border-white/15 font-black text-xs sm:text-sm">
+        ◀ 左
       </button>
-      <button type="button" id="moveRightBtn" class="py-2 rounded-xl bg-[#38332E] active:bg-[#4F4840] text-white border border-white/15 font-black text-xs">
-        みぎ ▶
+      <button type="button" id="moveRightBtn" class="py-2 rounded-xl bg-[#38332E] active:bg-[#524A42] text-white border border-white/15 font-black text-xs sm:text-sm">
+        右 ▶
       </button>
-      <button type="button" id="interactBtn" class="col-span-2 py-2 rounded-xl bg-[#3E7B53] active:bg-[#2B593B] text-white font-black text-xs shadow-[0_3px_0_#1E4029]">
-        ✨ しらべる / どうぐを使う
+      <button type="button" id="jumpUpBtn" class="py-2 rounded-xl bg-[#E59A3C] active:bg-[#C68029] text-white font-black text-xs sm:text-sm shadow-[0_3px_0_#9A6017]">
+        🦘 ジャンプ
+      </button>
+      <button type="button" id="interactBtn" class="col-span-2 py-2 rounded-xl bg-[#3E7B53] active:bg-[#2B593B] text-white font-black text-xs sm:text-sm shadow-[0_3px_0_#1E4029]">
+        ✨ しらべる / どうぐ
       </button>
     </div>
   </main>
 
-  <!-- ==================== モーダル1：プロフィール・ドット絵アバターエディタ ==================== -->
-  <div id="profileModal" class="hidden fixed inset-0 z-40 bg-black/65 flex items-center justify-center p-3 overflow-y-auto">
+  <!-- ==================== モーダル1：プロフィール・ドット絵アバター＆お絵かき家具 ==================== -->
+  <div id="profileModal" class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-3 overflow-y-auto">
     <div class="bg-white rounded-3xl border-2 border-[#D6CBB7] max-w-lg w-full p-4 sm:p-5 space-y-3 pop-in my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 id="profileModalTitle" class="text-base font-black text-[#233D32]">🏕️ じぶんの秘密基地＆キャラ設定</h2>
@@ -154,7 +161,7 @@
         </div>
         <div>
           <label for="ownerTitleSelect" class="block text-[11px] font-bold text-[#5C5349] mb-0.5">しょうごう</label>
-          <select id="ownerTitleSelect" class="w-full px-2 py-1.5 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold">
+          <select id="ownerTitleSelect" class="w-full px-2.5 py-1.5 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold">
             <option value="館長">館長</option>
             <option value="博士">博士</option>
             <option value="職人">職人</option>
@@ -169,7 +176,6 @@
         <input type="text" id="worldNameInput" maxlength="24" placeholder="例：そらのひみつ基地" class="w-full px-2.5 py-1.5 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold" />
       </div>
 
-      <!-- アバター種類タブ -->
       <div class="space-y-2 pt-1 border-t border-dashed border-[#E5DEC9]">
         <div class="flex items-center gap-1 bg-[#F2ECE1] p-1 rounded-xl text-xs font-bold">
           <button type="button" id="tabPixelPresetBtn" class="flex-1 py-1.5 rounded-lg bg-white text-[#233D32] shadow-2xs">👾 ドットキャラ</button>
@@ -177,10 +183,8 @@
           <button type="button" id="tabEmojiAvBtn" class="flex-1 py-1.5 rounded-lg text-[#6D6256]">😊 アイコン</button>
         </div>
 
-        <!-- ドット絵プリセット -->
         <div id="panelPixelPreset" class="grid grid-cols-4 gap-1.5"></div>
 
-        <!-- じぶんで描ける12x12ドット絵エディタ -->
         <div id="panelPixelDraw" class="hidden space-y-2 bg-[#FAF7F0] p-3 rounded-2xl border border-[#D6CBB7]">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div id="pixelPalette" class="flex items-center gap-1 flex-wrap"></div>
@@ -190,16 +194,18 @@
             </div>
           </div>
           <div class="flex items-center justify-center gap-4">
-            <div id="pixelCanvasGrid" class="pixel-grid w-48 h-48 border-2 border-[#5C5349] bg-transparent rounded-lg overflow-hidden shadow-inner"></div>
+            <div id="pixelCanvasGrid" class="pixel-grid w-48 h-48 border-2 border-[#5C5349] bg-white rounded-lg overflow-hidden"></div>
             <div class="text-center space-y-1">
               <div class="text-[10px] font-bold text-[#6D6256]">基地でのすがた</div>
               <canvas id="pixelPreviewCanvas" width="72" height="72" class="border border-[#D6CBB7] rounded-xl bg-white mx-auto"></canvas>
-              <p class="text-[10px] text-[#7A6F62]">マスをタップや<br />なぞって描こう！</p>
+              <p class="text-[10px] text-[#7A6F62]">描いたドット絵を<br />「マイ家具」としても<br />保存できるよ！</p>
+              <button type="button" id="saveCustomFurnitureFromPixelBtn" class="px-2 py-1 rounded-lg bg-[#E59A3C] text-white text-[10px] font-black">
+                🪑 マイ家具に保存
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- 絵文字アイコン -->
         <div id="panelEmojiAv" class="hidden grid grid-cols-5 gap-1.5"></div>
       </div>
 
@@ -210,7 +216,7 @@
   </div>
 
   <!-- ==================== モーダル2：部屋作成・テーマ＆背景変更 ==================== -->
-  <div id="roomModal" class="hidden fixed inset-0 z-40 bg-black/65 flex items-center justify-center p-3 overflow-y-auto">
+  <div id="roomModal" class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-3 overflow-y-auto">
     <div class="bg-white rounded-3xl border-2 border-[#D6CBB7] max-w-md w-full p-5 space-y-3 pop-in my-auto max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 id="roomModalTitle" class="text-base font-black text-[#233D32]">🎨 へやを作る・テーマ変更</h2>
@@ -235,7 +241,7 @@
 
       <div>
         <div class="flex items-center justify-between mb-1">
-          <span class="text-xs font-bold text-[#5C5349]">へやのテーマ（専用家具も自動配置！）</span>
+          <span class="text-xs font-bold text-[#5C5349]">へやのテーマ（専用家具・足場も配置）</span>
           <label class="flex items-center gap-1 text-[11px] font-bold text-[#3E7B53] cursor-pointer">
             <input type="checkbox" id="applyThemeFurnitureCheck" checked class="accent-[#3E7B53]" />
             <span>テーマ家具を配置</span>
@@ -267,7 +273,7 @@
   </div>
 
   <!-- ==================== モーダル3：きろくカード作成 ==================== -->
-  <div id="createCardModal" class="hidden fixed inset-0 z-40 bg-black/65 flex items-center justify-center p-3 overflow-y-auto">
+  <div id="createCardModal" class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-3 overflow-y-auto">
     <div class="bg-white rounded-3xl border-2 border-[#D6CBB7] max-w-lg w-full p-5 space-y-3 pop-in my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black text-[#233D32]">✏️ あたらしい きろくカードを作る</h2>
@@ -328,8 +334,8 @@
     </div>
   </div>
 
-  <!-- ==================== モーダル4：全きろく一覧（アーカイブ） ==================== -->
-  <div id="archiveModal" class="hidden fixed inset-0 z-40 bg-black/65 flex items-center justify-center p-3">
+  <!-- ==================== モーダル4：全きろく一覧 ==================== -->
+  <div id="archiveModal" class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-3">
     <div class="bg-white rounded-3xl border-2 border-[#D6CBB7] max-w-2xl w-full p-4 space-y-3 pop-in max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between shrink-0">
         <h2 class="text-base font-black text-[#233D32]">🗂️ きろく一覧（飾ったもの・保管のみぜんぶ）</h2>
@@ -353,8 +359,8 @@
     </div>
   </div>
 
-  <!-- ==================== モーダル5：展示家具（棚・額・台座）に飾るカードを選ぶ ==================== -->
-  <div id="assignCardModal" class="hidden fixed inset-0 z-40 bg-black/65 flex items-center justify-center p-3">
+  <!-- ==================== モーダル5：展示家具に飾るカードを選ぶ ==================== -->
+  <div id="assignCardModal" class="hidden fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-3">
     <div class="bg-white rounded-3xl border-2 border-[#D6CBB7] max-w-md w-full p-5 space-y-3 pop-in max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between shrink-0">
         <h2 id="assignCardModalTitle" class="text-base font-black text-[#233D32]">🖼️ ここに飾るカードをえらぶ</h2>
@@ -365,7 +371,7 @@
   </div>
 
   <!-- ==================== モーダル6：作品カード詳細 ==================== -->
-  <div id="cardDetailModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3">
+  <div id="cardDetailModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3">
     <div class="bg-white rounded-3xl border-2 border-[#D6CBB7] max-w-md w-full p-5 space-y-3 pop-in max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
@@ -409,11 +415,10 @@
     /* ==================== 定数・プリセット ==================== */
     const EMOJI_AVATARS = ['🧭', '🧑‍🎨', '🔬', '🛠️', '👑', '🦊', '🐱', '🐸', '🦖', '🚀'];
 
-    // 12x12 ドット絵プリセット（0=透明, 1=肌/顔, 2=髪/帽, 3=服/体, 4=アクセント）
     const PIXEL_PRESETS = [
       {
         name: 'たんけんか',
-        palette: { 1: '#FFD5B5', 2: '#C98A2E', 3: '#3E7B53', 4: '#FFE57F' },
+        palette: { 1: '#FFD5B5', 2: '#C98A2E', 3: '#3E7B53', 4: '#FFE57F', 5: '#2B2927' },
         grid: [
           '000022220000',
           '000222222000',
@@ -431,7 +436,7 @@
       },
       {
         name: 'はかせ',
-        palette: { 1: '#FFE2CC', 2: '#E8EEF5', 3: '#FFFFFF', 4: '#3B82F6' },
+        palette: { 1: '#FFE2CC', 2: '#E8EEF5', 3: '#FFFFFF', 4: '#3B82F6', 5: '#1E293B' },
         grid: [
           '000222222000',
           '002222222200',
@@ -449,7 +454,7 @@
       },
       {
         name: 'ねこにんじゃ',
-        palette: { 1: '#4A4E69', 2: '#4A4E69', 3: '#2B2D42', 4: '#FF595E' },
+        palette: { 1: '#4A4E69', 2: '#4A4E69', 3: '#2B2D42', 4: '#FF595E', 5: '#FFCA3A' },
         grid: [
           '002000000200',
           '022200002220',
@@ -467,7 +472,7 @@
       },
       {
         name: 'まほうつかい',
-        palette: { 1: '#FFD5B5', 2: '#6D28D9', 3: '#4C1D95', 4: '#FBBF24' },
+        palette: { 1: '#FFD5B5', 2: '#6D28D9', 3: '#4C1D95', 4: '#FBBF24', 5: '#2B2927' },
         grid: [
           '000002200000',
           '000022220000',
@@ -491,84 +496,65 @@
     ];
 
     const ROOM_THEMES = [
-      { id: 'museum', label: '美術館', emoji: '🖼️', wall: '#F8F2E4', floor: '#C9965B', accent: '#B6894A' },
-      { id: 'history', label: '博物館', emoji: '🏛️', wall: '#EFE7D6', floor: '#8C6A4A', accent: '#6E5136' },
-      { id: 'lab', label: '研究室', emoji: '🔬', wall: '#E5F2F8', floor: '#4B799E', accent: '#2E587A' },
-      { id: 'workshop', label: '工房', emoji: '🛠️', wall: '#F8E8D2', floor: '#A66A38', accent: '#7D4C23' },
-      { id: 'treasure', label: '宝箱', emoji: '💎', wall: '#FFF3D1', floor: '#B87A14', accent: '#8C5A08' },
-      { id: 'gameroom', label: 'ゲーム部屋', emoji: '🎮', wall: '#242038', floor: '#58449C', accent: '#8A6DF1' },
-      { id: 'aquarium', label: '水族館', emoji: '🐠', wall: '#DDF2F8', floor: '#257D99', accent: '#16586E' },
-      { id: 'zoo', label: '動物園', emoji: '🦁', wall: '#E6F4DF', floor: '#4D873B', accent: '#336125' }
+      { id: 'museum', label: '美術館', emoji: '🖼️', wall: '#F7F0DF', floor: '#C28E52', accent: '#A87439' },
+      { id: 'history', label: '博物館', emoji: '🏛️', wall: '#EDE3CE', floor: '#846242', accent: '#64472C' },
+      { id: 'lab', label: '研究室', emoji: '🔬', wall: '#E2F0F7', floor: '#437196', accent: '#2A4E6C' },
+      { id: 'workshop', label: '工房', emoji: '🛠️', wall: '#F6E4CA', floor: '#9E6232', accent: '#75441D' },
+      { id: 'treasure', label: '宝箱', emoji: '💎', wall: '#FFF0C7', floor: '#B07310', accent: '#825206' },
+      { id: 'gameroom', label: 'ゲーム部屋', emoji: '🎮', wall: '#231E38', floor: '#513E91', accent: '#8566EB' },
+      { id: 'aquarium', label: '水族館', emoji: '🐠', wall: '#D7EFF7', floor: '#207591', accent: '#135066' },
+      { id: 'zoo', label: '動物園', emoji: '🦁', wall: '#E2F2DA', floor: '#467E34', accent: '#2D591F' }
     ];
 
-    // 家具カタログ（type: 'desk' | 'shelf' | 'exhibit_frame' | 'exhibit_stand' | 'decor'）
-    const FURNITURE_CATALOG = [
-      { kind: 'exhibit_frame', label: '壁かけ額縁', emoji: '🖼️', w: 76, h: 64, wallMount: true, canHoldCard: true },
-      { kind: 'exhibit_stand', label: '展示台・ケース', emoji: '🏺', w: 76, h: 56, wallMount: false, canHoldCard: true },
-      { kind: 'exhibit_shelf', label: '作品シェルフ', emoji: '📚', w: 88, h: 68, wallMount: false, canHoldCard: true },
-      { kind: 'desk', label: 'きろくデスク', emoji: '✏️', w: 76, h: 46, wallMount: false, action: 'create' },
-      { kind: 'shelf', label: 'きろく本棚', emoji: '🗂️', w: 76, h: 86, wallMount: false, action: 'archive' },
-      { kind: 'decor', label: '観葉植物', emoji: '🪴', w: 48, h: 56, wallMount: false },
-      { kind: 'decor', label: 'トロフィー', emoji: '🏆', w: 46, h: 48, wallMount: false },
-      { kind: 'decor', label: 'フラスコ実験台', emoji: '🧪', w: 68, h: 52, wallMount: false },
-      { kind: 'decor', label: '望遠鏡', emoji: '🔭', w: 54, h: 64, wallMount: false },
-      { kind: 'decor', label: 'おたから箱', emoji: '💎', w: 56, h: 42, wallMount: false },
-      { kind: 'decor', label: 'ゲーム機', emoji: '🎮', w: 58, h: 64, wallMount: false },
-      { kind: 'decor', label: 'すいそう', emoji: '🐠', w: 86, h: 58, wallMount: false },
-      { kind: 'decor', label: 'いきものケージ', emoji: '🦁', w: 76, h: 56, wallMount: false },
-      { kind: 'decor', label: '骨格標本', emoji: '🦴', w: 66, h: 68, wallMount: false }
+    // 家具カタログ（type: 'desk' | 'shelf' | 'exhibit_frame' | 'exhibit_stand' | 'exhibit_shelf' | 'platform' | 'ladder' | 'decor' | 'custom_pixel'）
+    const BASE_FURNITURE_CATALOG = [
+      { kind: 'platform', label: 'のれる足場ブロック', emoji: '🧱', w: 120, h: 26, platform: true, canHoldCard: true },
+      { kind: 'ladder', label: 'はしご', emoji: '🪜', w: 46, h: 150, ladder: true },
+      { kind: 'exhibit_frame', label: '壁かけ額縁', emoji: '🖼️', w: 96, h: 80, canHoldCard: true },
+      { kind: 'exhibit_stand', label: 'ガラス展示台', emoji: '🏺', w: 92, h: 72, canHoldCard: true },
+      { kind: 'exhibit_shelf', label: '作品シェルフ', emoji: '📚', w: 108, h: 82, platform: true, canHoldCard: true },
+      { kind: 'desk', label: 'きろくデスク', emoji: '✏️', w: 96, h: 56, action: 'create' },
+      { kind: 'shelf', label: 'きろく本棚', emoji: '🗂️', w: 88, h: 108, action: 'archive' },
+      { kind: 'decor', label: '観葉植物', emoji: '🪴', w: 62, h: 76 },
+      { kind: 'decor', label: 'トロフィー', emoji: '🏆', w: 58, h: 64 },
+      { kind: 'decor', label: 'フラスコ実験台', emoji: '🧪', w: 88, h: 64 },
+      { kind: 'decor', label: '望遠鏡', emoji: '🔭', w: 68, h: 84 },
+      { kind: 'decor', label: 'おたから箱', emoji: '💎', w: 74, h: 54 },
+      { kind: 'decor', label: 'ゲーム機', emoji: '🎮', w: 72, h: 82 },
+      { kind: 'decor', label: 'すいそう', emoji: '🐠', w: 112, h: 76 },
+      { kind: 'decor', label: 'いきものケージ', emoji: '🦁', w: 96, h: 72 },
+      { kind: 'decor', label: '骨格標本', emoji: '🦴', w: 82, h: 88 }
     ];
 
     function generateThemeFurniture(themeId) {
+      const make = (obj) => ({
+        uid: 'f_' + Math.random().toString(36).slice(2, 7) + '_' + Math.floor(Math.random() * 999),
+        yOffset: 0, // 0 = 床面基準。プラスで上へ持ち上がる
+        cardId: null,
+        ...obj
+      });
+
       const base = [
-        { uid: 'f_' + Math.random().toString(36).slice(2, 7), kind: 'desk', label: 'きろくデスク', emoji: '✏️', x: 90, w: 76, h: 46, wallMount: false, action: 'create', cardId: null },
-        { uid: 'f_' + Math.random().toString(36).slice(2, 7), kind: 'shelf', label: 'きろく本棚', emoji: '🗂️', x: 205, w: 76, h: 86, wallMount: false, action: 'archive', cardId: null },
-        { uid: 'f_' + Math.random().toString(36).slice(2, 7), kind: 'exhibit_frame', label: '壁かけ額縁', emoji: '🖼️', x: 340, w: 76, h: 64, wallMount: true, canHoldCard: true, cardId: null },
-        { uid: 'f_' + Math.random().toString(36).slice(2, 7), kind: 'exhibit_stand', label: '展示台・ケース', emoji: '🏺', x: 460, w: 76, h: 56, wallMount: false, canHoldCard: true, cardId: null }
+        make({ kind: 'desk', label: 'きろくデスク', emoji: '✏️', x: 95, w: 96, h: 56, action: 'create' }),
+        make({ kind: 'shelf', label: 'きろく本棚', emoji: '🗂️', x: 225, w: 88, h: 108, action: 'archive' }),
+        make({ kind: 'exhibit_frame', label: '壁かけ額縁', emoji: '🖼️', x: 365, w: 96, h: 80, yOffset: 115, canHoldCard: true }),
+        make({ kind: 'exhibit_stand', label: 'ガラス展示台', emoji: '🏺', x: 375, w: 92, h: 72, yOffset: 0, canHoldCard: true }),
+        make({ kind: 'platform', label: 'のれる足場ブロック', emoji: '🧱', x: 525, w: 120, h: 26, yOffset: 95, platform: true, canHoldCard: true }),
+        make({ kind: 'ladder', label: 'はしご', emoji: '🪜', x: 482, w: 46, h: 121, yOffset: 0, ladder: true })
       ];
 
-      const themeExtras = {
-        museum: [
-          { kind: 'exhibit_frame', label: '壁かけ額縁', emoji: '🖼️', x: 580, w: 76, h: 64, wallMount: true, canHoldCard: true },
-          { kind: 'decor', label: 'トロフィー', emoji: '🏆', x: 700, w: 46, h: 48, wallMount: false }
-        ],
-        history: [
-          { kind: 'decor', label: '骨格標本', emoji: '🦴', x: 580, w: 66, h: 68, wallMount: false },
-          { kind: 'exhibit_stand', label: '展示台・ケース', emoji: '🏺', x: 690, w: 76, h: 56, wallMount: false, canHoldCard: true }
-        ],
-        lab: [
-          { kind: 'decor', label: 'フラスコ実験台', emoji: '🧪', x: 580, w: 68, h: 52, wallMount: false },
-          { kind: 'decor', label: '望遠鏡', emoji: '🔭', x: 695, w: 54, h: 64, wallMount: false }
-        ],
-        workshop: [
-          { kind: 'exhibit_shelf', label: '作品シェルフ', emoji: '📚', x: 580, w: 88, h: 68, wallMount: false, canHoldCard: true },
-          { kind: 'decor', label: '観葉植物', emoji: '🪴', x: 710, w: 48, h: 56, wallMount: false }
-        ],
-        treasure: [
-          { kind: 'decor', label: 'おたから箱', emoji: '💎', x: 580, w: 56, h: 42, wallMount: false },
-          { kind: 'decor', label: 'トロフィー', emoji: '🏆', x: 680, w: 46, h: 48, wallMount: false }
-        ],
-        gameroom: [
-          { kind: 'decor', label: 'ゲーム機', emoji: '🎮', x: 580, w: 58, h: 64, wallMount: false },
-          { kind: 'exhibit_shelf', label: '作品シェルフ', emoji: '📚', x: 680, w: 88, h: 68, wallMount: false, canHoldCard: true }
-        ],
-        aquarium: [
-          { kind: 'decor', label: 'すいそう', emoji: '🐠', x: 580, w: 86, h: 58, wallMount: false },
-          { kind: 'exhibit_stand', label: '展示台・ケース', emoji: '🏺', x: 710, w: 76, h: 56, wallMount: false, canHoldCard: true }
-        ],
-        zoo: [
-          { kind: 'decor', label: 'いきものケージ', emoji: '🦁', x: 580, w: 76, h: 56, wallMount: false },
-          { kind: 'decor', label: '観葉植物', emoji: '🪴', x: 700, w: 48, h: 56, wallMount: false }
-        ]
+      const extrasMap = {
+        museum: [make({ kind: 'decor', label: 'トロフィー', emoji: '🏆', x: 690, w: 58, h: 64 })],
+        history: [make({ kind: 'decor', label: '骨格標本', emoji: '🦴', x: 690, w: 82, h: 88 })],
+        lab: [make({ kind: 'decor', label: 'フラスコ実験台', emoji: '🧪', x: 690, w: 88, h: 64 })],
+        workshop: [make({ kind: 'decor', label: '観葉植物', emoji: '🪴', x: 690, w: 62, h: 76 })],
+        treasure: [make({ kind: 'decor', label: 'おたから箱', emoji: '💎', x: 690, w: 74, h: 54 })],
+        gameroom: [make({ kind: 'decor', label: 'ゲーム機', emoji: '🎮', x: 690, w: 72, h: 82 })],
+        aquarium: [make({ kind: 'decor', label: 'すいそう', emoji: '🐠', x: 690, w: 112, h: 76 })],
+        zoo: [make({ kind: 'decor', label: 'いきものケージ', emoji: '🦁', x: 690, w: 96, h: 72 })]
       };
 
-      const extras = (themeExtras[themeId] || []).map((ex) => ({
-        uid: 'f_' + Math.random().toString(36).slice(2, 7) + '_' + Math.floor(Math.random() * 99),
-        cardId: null,
-        ...ex
-      }));
-
-      return [...base, ...extras];
+      return [...base, ...(extrasMap[themeId] || []).map(make)];
     }
 
     const GENRES = [
@@ -578,14 +564,14 @@
       { id: 'idea', label: 'ひらめき・おはなし', emoji: '💡', f1Label: 'テーマ・ジャンル', f1Placeholder: '例：未来のどうぐ、ぼうけんストーリー', f2Label: 'アイデアメモ・ないよう', f2Placeholder: '例：こんなものがあったら 面白いな！' }
     ];
 
-    const STORAGE_KEY = 'myworld_base_v2';
+    const STORAGE_KEY = 'myworld_base_v3';
 
     /* ==================== 状態管理 ==================== */
     let state = {
       initialized: false,
       soundEnabled: true,
       profile: {
-        avatarType: 'pixel', // 'pixel' | 'emoji'
+        avatarType: 'pixel',
         avatarEmoji: '🧭',
         pixelGrid: [...PIXEL_PRESETS[0].grid],
         pixelPalette: { ...PIXEL_PRESETS[0].palette },
@@ -593,6 +579,7 @@
         ownerTitle: '館長',
         worldName: 'わたしのひみつ基地'
       },
+      customFurniture: [], // { id, name, grid, palette, w, h, platform, canHoldCard }
       rooms: [],
       cards: [],
       activeRoomId: null
@@ -600,12 +587,15 @@
 
     const canvas = document.getElementById('worldCanvas');
     const ctx = canvas.getContext('2d');
-    const FLOOR_Y = 345;
-    const WORLD_WIDTH = 1440;
+    const WORLD_WIDTH = 1520;
+    const WORLD_HEIGHT = 640;
 
     let player = {
-      x: 140,
+      x: 150,
+      y: 0, // 0 = 床面基準。プラスで上へ
       vx: 0,
+      vy: 0,
+      onGround: true,
       facing: 1,
       walkPhase: 0,
       cameraX: 0,
@@ -616,11 +606,12 @@
     let selectedFurnitureUid = null;
     let draggingFurnitureUid = null;
     let dragOffsetX = 0;
+    let dragOffsetY = 0;
 
-    let keysPressed = { left: false, right: false };
+    let keysPressed = { left: false, right: false, up: false, down: false };
     let holdMoveDir = 0;
     let bgImageObj = null;
-    const photoCache = new Map(); // cardId -> HTMLImageElement
+    const photoCache = new Map();
 
     let selectedCreateGenre = GENRES[0].id;
     let createPhotoDataUrl = null;
@@ -633,10 +624,29 @@
     let activeDetailCardId = null;
     let archiveGenreFilter = 'ALL';
 
-    // ドット絵エディタ一時状態
     let activePixelColor = PIXEL_COLORS[0];
     let pixelEraserMode = false;
     let isDrawingPixel = false;
+
+    /* ==================== キャンバス動的リサイズ ==================== */
+    function resizeWorldCanvas() {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const rect = parent.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+    }
+
+    function getFloorScreenY() {
+      // 画面高さに応じて床位置を配置し、壁エリアと床エリアの両方をしっかり確保
+      return Math.round(canvas.height * 0.78);
+    }
+
+    function getWorldScale() {
+      return canvas.height / 520;
+    }
 
     /* ==================== 効果音 ==================== */
     let audioCtx = null;
@@ -660,6 +670,7 @@
 
     let lastStepTime = 0;
     function playStep() { playTone(player.facing > 0 ? 190 : 215, 0.04, 'sine', 0.04); }
+    function playJump() { playTone(320, 0.11, 'square', 0.05); }
     function playChime() {
       playTone(523.25, 0.08, 'triangle', 0.07);
       setTimeout(() => playTone(659.25, 0.11, 'triangle', 0.07), 65);
@@ -681,35 +692,20 @@
         console.error(e);
       }
 
+      if (!Array.isArray(state.customFurniture)) state.customFurniture = [];
+
       if (!Array.isArray(state.rooms) || state.rooms.length === 0) {
         const r1 = 'room_' + Date.now() + '_1';
         const r2 = 'room_' + Date.now() + '_2';
         state.rooms = [
-          {
-            id: r1,
-            name: '秘密基地の工房',
-            floor: '1F',
-            desc: '工作やアイデアを飾るメインルーム！',
-            themeId: 'workshop',
-            bgImage: null,
-            furniture: generateThemeFurniture('workshop')
-          },
-          {
-            id: r2,
-            name: 'ひみつの研究室',
-            floor: '2F',
-            desc: '観察や発見・生き物を飾る部屋！',
-            themeId: 'lab',
-            bgImage: null,
-            furniture: generateThemeFurniture('lab')
-          }
+          { id: r1, name: '秘密基地の工房', floor: '1F', desc: '工作やアイデアを飾るメインルーム！', themeId: 'workshop', bgImage: null, furniture: generateThemeFurniture('workshop') },
+          { id: r2, name: 'ひみつの研究室', floor: '2F', desc: '観察や発見・生き物を飾る部屋！', themeId: 'lab', bgImage: null, furniture: generateThemeFurniture('lab') }
         ];
         state.activeRoomId = r1;
       } else {
         state.rooms.forEach((r) => {
-          if (!Array.isArray(r.furniture)) {
-            r.furniture = generateThemeFurniture(r.themeId || 'workshop');
-          }
+          if (!Array.isArray(r.furniture)) r.furniture = generateThemeFurniture(r.themeId || 'workshop');
+          r.furniture.forEach((f) => { if (typeof f.yOffset !== 'number') f.yOffset = 0; });
         });
       }
 
@@ -781,7 +777,7 @@
     }
 
     /* ==================== ヘッダー・部屋タブ・もようがえバー ==================== */
-    function renderAvatarBadgeEl(containerEl, sizePx = 28) {
+    function renderAvatarBadgeEl(containerEl, sizePx = 30) {
       if (state.profile.avatarType === 'emoji') {
         containerEl.innerHTML = `<span style="font-size:${Math.round(sizePx * 0.85)}px;line-height:1">${state.profile.avatarEmoji}</span>`;
         return;
@@ -795,7 +791,7 @@
     }
 
     function renderHeaderAndTabs() {
-      renderAvatarBadgeEl(document.getElementById('openProfileBtn'), 28);
+      renderAvatarBadgeEl(document.getElementById('openProfileBtn'), 30);
       document.getElementById('headerWorldName').textContent = state.profile.worldName;
       document.getElementById('headerOwnerLabel').textContent = `${state.profile.ownerTitle}：${state.profile.ownerName}`;
       document.getElementById('headerCardCount').textContent = `${state.cards.length}こ`;
@@ -830,23 +826,38 @@
       renderBuildBar();
     }
 
+    function getAllFurnitureCatalog() {
+      const customs = (state.customFurniture || []).map((cf) => ({
+        kind: 'custom_pixel',
+        label: cf.name,
+        emoji: '🎨',
+        w: cf.w || 76,
+        h: cf.h || 76,
+        platform: !!cf.platform,
+        canHoldCard: !!cf.canHoldCard,
+        customGrid: cf.grid,
+        customPalette: cf.palette
+      }));
+      return [...BASE_FURNITURE_CATALOG, ...customs];
+    }
+
     function renderBuildBar() {
       const toolbar = document.getElementById('buildToolbar');
       const buildBtn = document.getElementById('toggleBuildModeBtn');
       toolbar.classList.toggle('hidden', !buildMode);
       buildBtn.className = buildMode
-        ? 'px-2.5 py-1.5 rounded-xl bg-[#E59A3C] text-white text-[11px] font-black whitespace-nowrap'
-        : 'px-2.5 py-1.5 rounded-xl bg-[#38332E] text-[#F5E8C8] border border-white/15 text-[11px] font-black whitespace-nowrap';
+        ? 'px-2 py-1.5 rounded-xl bg-[#E59A3C] text-white text-[11px] font-black whitespace-nowrap'
+        : 'px-2 py-1.5 rounded-xl bg-[#38332E] text-[#F5E8C8] border border-white/15 text-[11px] font-black whitespace-nowrap';
 
       if (!buildMode) return;
 
       const catBar = document.getElementById('furnitureCatalogBar');
       catBar.innerHTML = '';
-      FURNITURE_CATALOG.forEach((item) => {
+      getAllFurnitureCatalog().forEach((item) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'shrink-0 px-2.5 py-1.5 rounded-xl bg-[#474038] hover:bg-[#5B5248] text-white text-[11px] font-bold flex items-center gap-1 border border-white/10';
-        btn.innerHTML = `<span>${item.emoji}</span><span>${item.label}</span>`;
+        btn.className = 'shrink-0 px-2.5 py-1 rounded-xl bg-[#474038] hover:bg-[#5B5248] text-white text-[11px] font-bold flex items-center gap-1 border border-white/10';
+        btn.innerHTML = `<span>${item.emoji}</span><span>${escapeHTML(item.label)}</span>`;
         btn.addEventListener('click', () => {
           const room = getCurrentRoom();
           const newFurn = {
@@ -854,12 +865,16 @@
             kind: item.kind,
             label: item.label,
             emoji: item.emoji,
-            x: Math.round(Math.max(60, Math.min(WORLD_WIDTH - 140, player.x + 30))),
+            x: Math.round(Math.max(40, Math.min(WORLD_WIDTH - 140, player.x + 20))),
+            yOffset: item.kind === 'exhibit_frame' ? 110 : 0,
             w: item.w,
             h: item.h,
-            wallMount: !!item.wallMount,
+            platform: !!item.platform,
+            ladder: !!item.ladder,
             canHoldCard: !!item.canHoldCard,
             action: item.action || null,
+            customGrid: item.customGrid ? [...item.customGrid] : null,
+            customPalette: item.customPalette ? { ...item.customPalette } : null,
             cardId: null
           };
           room.furniture.push(newFurn);
@@ -881,28 +896,42 @@
       }
     }
 
-    function enterRoom(roomId, spawnX = 140) {
+    function enterRoom(roomId, spawnX = 150) {
       state.activeRoomId = roomId;
       selectedFurnitureUid = null;
       player.x = spawnX;
+      player.y = 0;
+      player.vy = 0;
       player.targetX = null;
       saveState();
       renderHeaderAndTabs();
       playChime();
     }
 
-    /* ==================== キャンバス描画・操作 ==================== */
-    function getFurnitureHitRect(f) {
-      if (f.wallMount) {
-        return { x: f.x, y: FLOOR_Y - 155, w: f.w, h: f.h };
+    /* ==================== ジャンプ・はしご・移動物理 ==================== */
+    function jumpPlayer() {
+      if (buildMode) return;
+      if (player.onGround) {
+        player.vy = 11.5;
+        player.onGround = false;
+        playJump();
       }
-      return { x: f.x, y: FLOOR_Y - f.h, w: f.w, h: f.h };
+    }
+
+    function isOverLadder() {
+      const room = getCurrentRoom();
+      return room.furniture.some((f) => {
+        if (!f.ladder) return false;
+        const bottomY = f.yOffset || 0;
+        const topY = bottomY + f.h;
+        return player.x >= f.x - 10 && player.x <= f.x + f.w + 10 && player.y >= bottomY - 12 && player.y <= topY + 24;
+      });
     }
 
     function getNearestInteractable() {
       const room = getCurrentRoom();
       let best = null;
-      let bestDist = 66;
+      let bestDist = 76;
 
       room.furniture.forEach((f) => {
         const isInteractive = f.action === 'create' || f.action === 'archive' || f.canHoldCard;
@@ -917,8 +946,8 @@
 
       const otherRooms = state.rooms.filter((r) => r.id !== room.id);
       if (otherRooms.length > 0) {
-        const doorX = WORLD_WIDTH - 130;
-        const d = Math.abs(player.x - (doorX + 38));
+        const doorX = WORLD_WIDTH - 140;
+        const d = Math.abs(player.x - (doorX + 44));
         if (d < bestDist) {
           bestDist = d;
           best = { kind: 'door', label: `🚪 ${otherRooms[0].name}へ`, targetRoom: otherRooms[0] };
@@ -936,35 +965,33 @@
         return;
       }
       playChime();
-      if (target.action === 'create') {
-        openCreateCardModal();
-      } else if (target.action === 'archive') {
-        openArchiveModal();
-      } else if (target.kind === 'door') {
-        enterRoom(target.targetRoom.id, 140);
+      if (target.action === 'create') openCreateCardModal();
+      else if (target.action === 'archive') openArchiveModal();
+      else if (target.kind === 'door') {
+        enterRoom(target.targetRoom.id, 150);
         showToast(`「${target.targetRoom.name}」に入ったよ！`);
       } else if (target.canHoldCard) {
-        if (target.cardId) {
-          openCardDetailModal(target.cardId);
-        } else {
-          openAssignCardModal(target);
-        }
+        if (target.cardId) openCardDetailModal(target.cardId);
+        else openAssignCardModal(target);
       }
     }
 
+    let lastStepTime = 0;
     function updateWorld(now) {
+      if (buildMode) return;
+
       let dir = holdMoveDir;
       if (keysPressed.left) dir -= 1;
       if (keysPressed.right) dir += 1;
 
       if (dir !== 0) {
         player.targetX = null;
-        player.vx = dir * 4.5;
+        player.vx = dir * 4.8;
         player.facing = dir;
       } else if (player.targetX !== null) {
         const diff = player.targetX - player.x;
         if (Math.abs(diff) > 4) {
-          player.vx = Math.sign(diff) * 4.2;
+          player.vx = Math.sign(diff) * 4.5;
           player.facing = Math.sign(diff);
         } else {
           player.x = player.targetX;
@@ -975,10 +1002,46 @@
         player.vx = 0;
       }
 
+      const prevY = player.y;
+      const onLadder = isOverLadder();
+
+      if (onLadder && (keysPressed.up || keysPressed.down)) {
+        player.vy = 0;
+        if (keysPressed.up) player.y = Math.min(260, player.y + 3.6);
+        if (keysPressed.down) player.y = Math.max(0, player.y - 3.6);
+        player.onGround = true;
+      } else {
+        player.vy -= 0.58;
+        player.y += player.vy;
+      }
+
+      // 乗れる足場（platform）との着地判定（上から降りてきたときのみ）
+      const room = getCurrentRoom();
+      let landed = false;
+      if (player.vy <= 0) {
+        for (const f of room.furniture) {
+          if (!f.platform) continue;
+          const platTopY = (f.yOffset || 0) + f.h;
+          if (player.x >= f.x - 14 && player.x <= f.x + f.w + 14 && prevY >= platTopY - 6 && player.y <= platTopY) {
+            player.y = platTopY;
+            player.vy = 0;
+            landed = true;
+            break;
+          }
+        }
+      }
+
+      if (!landed && player.y <= 0) {
+        player.y = 0;
+        player.vy = 0;
+        landed = true;
+      }
+      player.onGround = landed;
+
       if (player.vx !== 0) {
         player.x = Math.max(40, Math.min(WORLD_WIDTH - 40, player.x + player.vx));
-        player.walkPhase += 0.24;
-        if (now - lastStepTime > 220) {
+        player.walkPhase += 0.25;
+        if (player.onGround && now - lastStepTime > 220) {
           playStep();
           lastStepTime = now;
         }
@@ -986,9 +1049,178 @@
         player.walkPhase = 0;
       }
 
-      const desiredCam = player.x - canvas.width * 0.42;
-      const maxCam = Math.max(0, WORLD_WIDTH - canvas.width);
+      const scale = getWorldScale();
+      const viewWidthWorld = canvas.width / scale;
+      const desiredCam = player.x - viewWidthWorld * 0.4;
+      const maxCam = Math.max(0, WORLD_WIDTH - viewWidthWorld);
       player.cameraX += (Math.max(0, Math.min(maxCam, desiredCam)) - player.cameraX) * 0.14;
+    }
+
+    /* ==================== リッチな家具・植物・水槽・額縁描画 ==================== */
+    function drawRichFurniture(f, rectX, rectTopY, w, h, isSelected, isNear) {
+      // 接地影（床付近にあるとき）
+      if ((f.yOffset || 0) < 12 && !f.ladder) {
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath();
+        ctx.ellipse(rectX + w / 2, rectTopY + h + 2, w * 0.46, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (f.kind === 'custom_pixel' && f.customGrid) {
+        const grid = f.customGrid;
+        const pal = f.customPalette || {};
+        const size = grid.length;
+        const cellW = w / size;
+        const cellH = h / size;
+        for (let py = 0; py < size; py++) {
+          const row = grid[py] || '';
+          for (let px = 0; px < size; px++) {
+            const ch = row[px];
+            if (!ch || ch === '0') continue;
+            ctx.fillStyle = pal[ch] || ch;
+            ctx.fillRect(rectX + px * cellW, rectTopY + py * cellH, Math.ceil(cellW), Math.ceil(cellH));
+          }
+        }
+      } else if (f.kind === 'platform') {
+        // 登れるブロック（レンガ・木製足場）
+        ctx.fillStyle = '#B86B35';
+        ctx.beginPath();
+        ctx.roundRect(rectX, rectTopY, w, h, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#6E3B16';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        for (let bx = rectX + 24; bx < rectX + w - 8; bx += 24) {
+          ctx.beginPath();
+          ctx.moveTo(bx, rectTopY + 3);
+          ctx.lineTo(bx, rectTopY + h - 3);
+          ctx.stroke();
+        }
+      } else if (f.kind === 'ladder') {
+        ctx.strokeStyle = '#9C6229';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(rectX + 8, rectTopY);
+        ctx.lineTo(rectX + 8, rectTopY + h);
+        ctx.moveTo(rectX + w - 8, rectTopY);
+        ctx.lineTo(rectX + w - 8, rectTopY + h);
+        for (let ry = rectTopY + 18; ry < rectTopY + h - 6; ry += 22) {
+          ctx.moveTo(rectX + 8, ry);
+          ctx.lineTo(rectX + w - 8, ry);
+        }
+        ctx.stroke();
+      } else if (f.kind === 'exhibit_frame') {
+        ctx.fillStyle = '#B87A3D';
+        ctx.fillRect(rectX, rectTopY, w, h);
+        ctx.strokeStyle = '#75461A';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(rectX, rectTopY, w, h);
+        ctx.fillStyle = '#FFFDF9';
+        ctx.fillRect(rectX + 7, rectTopY + 7, w - 14, h - 14);
+      } else if (f.kind === 'exhibit_stand' || f.kind === 'exhibit_shelf') {
+        ctx.fillStyle = '#8B5A2B';
+        ctx.fillRect(rectX, rectTopY, w, h);
+        ctx.fillStyle = '#F7F1E3';
+        ctx.fillRect(rectX + 6, rectTopY + 6, w - 12, h - 18);
+        ctx.strokeStyle = '#5C3816';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(rectX, rectTopY, w, h);
+      } else if (f.action === 'desk') {
+        ctx.fillStyle = '#7D4E24';
+        ctx.fillRect(rectX + 8, rectTopY + 10, 10, h - 10);
+        ctx.fillRect(rectX + w - 18, rectTopY + 10, 10, h - 10);
+        ctx.fillStyle = '#C48446';
+        ctx.beginPath();
+        ctx.roundRect(rectX - 3, rectTopY, w + 6, 13, 4);
+        ctx.fill();
+        ctx.font = '18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✏️', rectX + w / 2, rectTopY - 2);
+      } else if (f.action === 'shelf') {
+        ctx.fillStyle = '#6E4726';
+        ctx.fillRect(rectX, rectTopY, w, h);
+        ctx.fillStyle = '#E59A3C';
+        ctx.fillRect(rectX + 12, rectTopY + 14, 16, 28);
+        ctx.fillStyle = '#3E7B53';
+        ctx.fillRect(rectX + 32, rectTopY + 14, 16, 28);
+        ctx.fillStyle = '#4B799E';
+        ctx.fillRect(rectX + 52, rectTopY + 14, 16, 28);
+      } else if (f.emoji === '🪴') {
+        // 観葉植物（鉢＋葉っぱを綺麗に描き込み）
+        ctx.fillStyle = '#C86D44';
+        ctx.beginPath();
+        ctx.moveTo(rectX + 14, rectTopY + h - 22);
+        ctx.lineTo(rectX + w - 14, rectTopY + h - 22);
+        ctx.lineTo(rectX + w - 18, rectTopY + h);
+        ctx.lineTo(rectX + 18, rectTopY + h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#3E7B53';
+        ctx.beginPath();
+        ctx.ellipse(rectX + w / 2 - 10, rectTopY + h - 34, 14, 8, -0.5, 0, Math.PI * 2);
+        ctx.ellipse(rectX + w / 2 + 10, rectTopY + h - 34, 14, 8, 0.5, 0, Math.PI * 2);
+        ctx.ellipse(rectX + w / 2, rectTopY + h - 46, 10, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (f.emoji === '🐠') {
+        // 水槽（水のグラデーション＋魚）
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.fillRect(rectX + 4, rectTopY + 8, w - 8, h - 14);
+        ctx.strokeStyle = '#1D5B73';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(rectX + 2, rectTopY + 6, w - 4, h - 10);
+        ctx.fillStyle = '#FF7B54';
+        ctx.beginPath();
+        ctx.ellipse(rectX + w * 0.45, rectTopY + h * 0.55, 11, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // その他家具は丸みのある台座＋アイコン
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.beginPath();
+        ctx.roundRect(rectX + 4, rectTopY + 6, w - 8, h - 6, 12);
+        ctx.fill();
+        ctx.font = '28px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(f.emoji, rectX + w / 2, rectTopY + h / 2 + 10);
+      }
+
+      // 展示カード写真・アイコン描画
+      const attachedCard = f.cardId ? state.cards.find((c) => c.id === f.cardId) : null;
+      if (attachedCard) {
+        const img = photoCache.get(attachedCard.id);
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.drawImage(img, rectX + 8, rectTopY + 8, w - 16, h - 18);
+        } else {
+          const g = getGenreInfo(attachedCard.genreId);
+          ctx.font = '26px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(g.emoji, rectX + w / 2, rectTopY + h / 2 + 9);
+        }
+      }
+
+      if (isSelected) {
+        ctx.strokeStyle = '#FFD58A';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(rectX - 3, rectTopY - 3, w + 6, h + 6);
+        ctx.setLineDash([]);
+      }
+
+      // ラベル
+      const label = attachedCard
+        ? `${isNear ? '★ ' : ''}${attachedCard.title}`
+        : `${isNear ? '★ ' : ''}${f.label}`;
+      ctx.font = 'bold 12px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      const tw = ctx.measureText(label).width + 14;
+      const lx = rectX + w / 2;
+      const ly = rectTopY - 12;
+      ctx.fillStyle = isNear || isSelected ? '#233D32' : 'rgba(255,255,255,0.92)';
+      ctx.beginPath();
+      ctx.roundRect(lx - tw / 2, ly - 15, tw, 20, 8);
+      ctx.fill();
+      ctx.fillStyle = isNear || isSelected ? '#FFFFFF' : '#2B2927';
+      ctx.fillText(label, lx, ly - 1);
     }
 
     function drawPixelGridToCanvas(targetCanvas, grid, palette) {
@@ -1008,217 +1240,168 @@
     }
 
     function drawWorld() {
+      if (canvas.width === 0 || canvas.height === 0) return;
       const room = getCurrentRoom();
       const theme = getThemeInfo(room.themeId);
       const isDark = theme.id === 'gameroom';
+      const scale = getWorldScale();
+      const floorY = getFloorScreenY();
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 画面全体を壁・床色で塗りつぶし（上下黒帯なし）
+      ctx.fillStyle = theme.wall;
+      ctx.fillRect(0, 0, canvas.width, floorY);
+
+      ctx.fillStyle = theme.floor;
+      ctx.fillRect(0, floorY, canvas.width, canvas.height - floorY);
+
       ctx.save();
+      ctx.scale(scale, scale);
       ctx.translate(-player.cameraX, 0);
 
-      // 壁
+      const viewWorldH = canvas.height / scale;
+      const floorWorldY = floorY / scale;
+
+      // 壁・床ワールド領域
       ctx.fillStyle = theme.wall;
-      ctx.fillRect(0, 0, WORLD_WIDTH, FLOOR_Y);
+      ctx.fillRect(0, 0, WORLD_WIDTH, floorWorldY);
 
       if (bgImageObj) {
         ctx.save();
         ctx.globalAlpha = 0.28;
-        ctx.drawImage(bgImageObj, 0, 0, WORLD_WIDTH, FLOOR_Y);
+        ctx.drawImage(bgImageObj, 0, 0, WORLD_WIDTH, floorWorldY);
         ctx.restore();
       }
 
-      // 秘密基地の窓
-      for (let wx = 150; wx < WORLD_WIDTH - 200; wx += 420) {
-        ctx.fillStyle = isDark ? '#141124' : '#D5EFFA';
-        ctx.fillRect(wx, 46, 110, 86);
+      // 窓
+      for (let wx = 170; wx < WORLD_WIDTH - 220; wx += 450) {
+        ctx.fillStyle = isDark ? '#141124' : '#D6F0FA';
+        ctx.fillRect(wx, 58, 124, 96);
         ctx.strokeStyle = theme.accent;
         ctx.lineWidth = 6;
-        ctx.strokeRect(wx, 46, 110, 86);
+        ctx.strokeRect(wx, 58, 124, 96);
         ctx.beginPath();
-        ctx.moveTo(wx + 55, 46);
-        ctx.lineTo(wx + 55, 132);
-        ctx.moveTo(wx, 89);
-        ctx.lineTo(wx + 110, 89);
+        ctx.moveTo(wx + 62, 58);
+        ctx.lineTo(wx + 62, 154);
+        ctx.moveTo(wx, 106);
+        ctx.lineTo(wx + 124, 106);
         ctx.stroke();
       }
 
-      // 部屋名プレート（壁上部）
-      ctx.fillStyle = 'rgba(35, 61, 50, 0.85)';
+      // 部屋プレート
+      ctx.fillStyle = 'rgba(35, 61, 50, 0.88)';
       ctx.beginPath();
-      ctx.roundRect(24, 14, 240, 26, 10);
+      ctx.roundRect(24, 16, 260, 28, 10);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 12px "Zen Maru Gothic", sans-serif';
+      ctx.font = 'bold 13px "Zen Maru Gothic", sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`${theme.emoji} ${room.floor ? room.floor + ' ' : ''}${room.name}`, 36, 31);
+      ctx.fillText(`${theme.emoji} ${room.floor ? room.floor + ' ' : ''}${room.name}`, 36, 35);
 
       // となりの部屋へのドア
       const otherRooms = state.rooms.filter((r) => r.id !== room.id);
       if (otherRooms.length > 0) {
-        const dx = WORLD_WIDTH - 130;
+        const dx = WORLD_WIDTH - 140;
+        const dw = 88;
+        const dh = 132;
         ctx.fillStyle = '#5C3A21';
-        ctx.fillRect(dx, FLOOR_Y - 118, 76, 118);
+        ctx.fillRect(dx, floorWorldY - dh, dw, dh);
         ctx.strokeStyle = '#F5C451';
         ctx.lineWidth = 3;
-        ctx.strokeRect(dx + 4, FLOOR_Y - 114, 68, 110);
+        ctx.strokeRect(dx + 4, floorWorldY - dh + 4, dw - 8, dh - 8);
         ctx.fillStyle = '#F5C451';
         ctx.beginPath();
-        ctx.arc(dx + 62, FLOOR_Y - 56, 5, 0, Math.PI * 2);
+        ctx.arc(dx + dw - 16, floorWorldY - dh / 2, 5.5, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+        const dText = `🚪 ${otherRooms[0].name}へ`;
+        ctx.font = 'bold 12px "Zen Maru Gothic", sans-serif';
         ctx.textAlign = 'center';
-        const dLabel = `🚪 ${otherRooms[0].name}へ`;
-        const dw = ctx.measureText(dLabel).width + 14;
+        const tw = ctx.measureText(dText).width + 14;
         ctx.fillStyle = 'rgba(255,255,255,0.92)';
         ctx.beginPath();
-        ctx.roundRect(dx + 38 - dw / 2, FLOOR_Y - 142, dw, 20, 8);
+        ctx.roundRect(dx + dw / 2 - tw / 2, floorWorldY - dh - 26, tw, 20, 8);
         ctx.fill();
         ctx.fillStyle = '#233D32';
-        ctx.fillText(dLabel, dx + 38, FLOOR_Y - 128);
+        ctx.fillText(dText, dx + dw / 2, floorWorldY - dh - 12);
       }
 
       // 床
       ctx.fillStyle = theme.floor;
-      ctx.fillRect(0, FLOOR_Y, WORLD_WIDTH, canvas.height - FLOOR_Y);
+      ctx.fillRect(0, floorWorldY, WORLD_WIDTH, viewWorldH - floorWorldY);
       ctx.fillStyle = theme.accent;
-      ctx.fillRect(0, FLOOR_Y, WORLD_WIDTH, 7);
+      ctx.fillRect(0, floorWorldY, WORLD_WIDTH, 8);
 
       ctx.strokeStyle = 'rgba(0,0,0,0.14)';
       ctx.lineWidth = 2;
-      for (let fx = 0; fx < WORLD_WIDTH; fx += 64) {
+      for (let fx = 0; fx < WORLD_WIDTH; fx += 72) {
         ctx.beginPath();
-        ctx.moveTo(fx, FLOOR_Y + 7);
-        ctx.lineTo(fx, canvas.height);
+        ctx.moveTo(fx, floorWorldY + 8);
+        ctx.lineTo(fx, viewWorldH);
         ctx.stroke();
       }
 
       const nearest = buildMode ? null : getNearestInteractable();
 
-      // 家具・展示棚・額縁描画
-      room.furniture.forEach((f) => {
-        const rect = getFurnitureHitRect(f);
+      // 家具描画（はしごを後ろ、その他を前に）
+      const sortedFurn = [...room.furniture].sort((a, b) => (a.ladder ? -1 : b.ladder ? 1 : 0));
+      sortedFurn.forEach((f) => {
+        const rectTopY = floorWorldY - (f.yOffset || 0) - f.h;
         const isSelected = buildMode && selectedFurnitureUid === f.uid;
         const isNear = nearest && nearest.uid === f.uid;
-
-        if (f.kind === 'exhibit_frame') {
-          ctx.fillStyle = '#B87A3D';
-          ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-          ctx.fillStyle = '#FFFDF9';
-          ctx.fillRect(rect.x + 6, rect.y + 6, rect.w - 12, rect.h - 12);
-        } else if (f.kind === 'exhibit_stand' || f.kind === 'exhibit_shelf') {
-          ctx.fillStyle = '#8B5A2B';
-          ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-          ctx.fillStyle = '#D9CBB2';
-          ctx.fillRect(rect.x + 5, rect.y + 5, rect.w - 10, rect.h - 16);
-        } else if (f.action === 'desk') {
-          ctx.fillStyle = '#8B5A2B';
-          ctx.fillRect(rect.x, rect.y + 8, rect.w, rect.h - 8);
-          ctx.fillStyle = '#C48446';
-          ctx.fillRect(rect.x - 4, rect.y, rect.w + 8, 10);
-        } else if (f.action === 'shelf') {
-          ctx.fillStyle = '#6E4726';
-          ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
-          ctx.fillStyle = '#E59A3C';
-          ctx.fillRect(rect.x + 10, rect.y + 12, 14, 24);
-          ctx.fillStyle = '#3E7B53';
-          ctx.fillRect(rect.x + 28, rect.y + 12, 14, 24);
-          ctx.fillStyle = '#4B799E';
-          ctx.fillRect(rect.x + 46, rect.y + 12, 14, 24);
-        } else {
-          ctx.fillStyle = 'rgba(255,255,255,0.45)';
-          ctx.beginPath();
-          ctx.roundRect(rect.x, rect.y, rect.w, rect.h, 10);
-          ctx.fill();
-        }
-
-        // 展示家具に飾られた作品カードを描画
-        const attachedCard = f.cardId ? state.cards.find((c) => c.id === f.cardId) : null;
-        if (attachedCard) {
-          const img = photoCache.get(attachedCard.id);
-          if (img && img.complete && img.naturalWidth > 0) {
-            ctx.drawImage(img, rect.x + 8, rect.y + 8, rect.w - 16, rect.h - 18);
-          } else {
-            const g = getGenreInfo(attachedCard.genreId);
-            ctx.font = '24px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(g.emoji, rect.x + rect.w / 2, rect.y + rect.h / 2 + 8);
-          }
-        } else if (f.kind !== 'exhibit_frame' && f.kind !== 'exhibit_stand' && f.kind !== 'exhibit_shelf') {
-          ctx.font = '24px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(f.emoji, rect.x + rect.w / 2, rect.y + rect.h / 2 + 8);
-        }
-
-        // 選択枠（もようがえ時）
-        if (isSelected) {
-          ctx.strokeStyle = '#E59A3C';
-          ctx.lineWidth = 3;
-          ctx.setLineDash([5, 3]);
-          ctx.strokeRect(rect.x - 3, rect.y - 3, rect.w + 6, rect.h + 6);
-          ctx.setLineDash([]);
-        }
-
-        // ラベル
-        const tagText = attachedCard
-          ? `${isNear ? '★ ' : ''}${attachedCard.title}`
-          : `${isNear ? '★ ' : ''}${f.label}`;
-        ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
-        ctx.textAlign = 'center';
-        const tw = ctx.measureText(tagText).width + 12;
-        const tx = rect.x + rect.w / 2;
-        const ty = rect.y - 10;
-        ctx.fillStyle = isNear || isSelected ? '#233D32' : 'rgba(255,255,255,0.9)';
-        ctx.beginPath();
-        ctx.roundRect(tx - tw / 2, ty - 14, tw, 19, 8);
-        ctx.fill();
-        ctx.fillStyle = isNear || isSelected ? '#FFFFFF' : '#2B2927';
-        ctx.fillText(tagText, tx, ty);
+        drawRichFurniture(f, f.x, rectTopY, f.w, f.h, isSelected, isNear);
       });
 
-      // プレイヤーキャラクター描画
-      const bob = Math.abs(Math.sin(player.walkPhase)) * 5;
-      ctx.save();
-      ctx.translate(player.x, FLOOR_Y - bob);
+      // プレイヤーキャラクター描画（大きめ＆立体感）
+      const bob = player.onGround ? Math.abs(Math.sin(player.walkPhase)) * 5 : 0;
+      const px = player.x;
+      const py = floorWorldY - player.y - bob;
 
-      ctx.fillStyle = 'rgba(0,0,0,0.25)';
-      ctx.beginPath();
-      ctx.ellipse(0, bob, 18, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.save();
+      ctx.translate(px, py);
+
+      if (player.y < 10) {
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.beginPath();
+        ctx.ellipse(0, bob + player.y, 22, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       ctx.save();
       ctx.scale(player.facing, 1);
       if (state.profile.avatarType === 'emoji') {
-        ctx.font = '36px sans-serif';
+        ctx.font = '46px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(state.profile.avatarEmoji, 0, -8);
+        ctx.fillText(state.profile.avatarEmoji, 0, -10);
       } else {
-        const size = 44;
+        const size = 56;
         const grid = state.profile.pixelGrid || PIXEL_PRESETS[0].grid;
         const pal = state.profile.pixelPalette || PIXEL_PRESETS[0].palette;
         const cell = size / grid.length;
-        for (let py = 0; py < grid.length; py++) {
-          const row = grid[py] || '';
-          for (let px = 0; px < grid.length; px++) {
-            const ch = row[px];
+        for (let gy = 0; gy < grid.length; gy++) {
+          const row = grid[gy] || '';
+          for (let gx = 0; gx < grid.length; gx++) {
+            const ch = row[gx];
             if (!ch || ch === '0') continue;
             ctx.fillStyle = pal[ch] || ch;
-            ctx.fillRect(-size / 2 + px * cell, -size - 2 + py * cell, Math.ceil(cell), Math.ceil(cell));
+            ctx.fillRect(-size / 2 + gx * cell, -size - 2 + gy * cell, Math.ceil(cell), Math.ceil(cell));
           }
         }
       }
       ctx.restore();
 
-      const pTag = `${state.profile.ownerName}`;
-      ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+      // 名前タグ
+      const tag = state.profile.ownerName;
+      ctx.font = 'bold 12px "Zen Maru Gothic", sans-serif';
       ctx.textAlign = 'center';
-      const pw = ctx.measureText(pTag).width + 12;
-      ctx.fillStyle = 'rgba(35, 61, 50, 0.9)';
+      const nw = ctx.measureText(tag).width + 14;
+      ctx.fillStyle = 'rgba(35, 61, 50, 0.92)';
       ctx.beginPath();
-      ctx.roundRect(-pw / 2, -62, pw, 18, 8);
+      ctx.roundRect(-nw / 2, -76, nw, 20, 8);
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(pTag, 0, -49);
+      ctx.fillText(tag, 0, -62);
 
       ctx.restore();
       ctx.restore();
@@ -1230,7 +1413,7 @@
       requestAnimationFrame(gameLoop);
     }
 
-    /* ==================== モーダル制御（プロフィール＆ドット絵エディタ） ==================== */
+    /* ==================== モーダル制御 ==================== */
     function openProfileModal(isFirst = false) {
       document.getElementById('profileModal').classList.remove('hidden');
       document.getElementById('closeProfileModalBtn').classList.toggle('hidden', isFirst);
@@ -1381,7 +1564,6 @@
       draggingFurnitureUid = null;
     });
 
-    /* ==================== モーダル2：部屋作成・テーマ変更 ==================== */
     function openRoomModal(roomToEdit = null) {
       editingRoomId = roomToEdit ? roomToEdit.id : null;
       modalRoomTheme = roomToEdit ? roomToEdit.themeId : 'workshop';
@@ -1406,10 +1588,7 @@
             active ? 'bg-[#EAF5EA] border-[#3E7B53] text-[#233D32]' : 'bg-[#FAF7F0] border-[#D6CBB7] text-[#5C5349]'
           }`;
           btn.textContent = `${t.emoji} ${t.label}`;
-          btn.addEventListener('click', () => {
-            modalRoomTheme = t.id;
-            renderThemes();
-          });
+          btn.addEventListener('click', () => { modalRoomTheme = t.id; renderThemes(); });
           themeGrid.appendChild(btn);
         });
       };
@@ -1417,7 +1596,6 @@
       document.getElementById('roomModal').classList.remove('hidden');
     }
 
-    /* ==================== モーダル3・4・5・6 ==================== */
     function openCreateCardModal() {
       const genreGrid = document.getElementById('createGenreGrid');
       const renderGenres = () => {
@@ -1673,6 +1851,8 @@
     }
 
     /* ==================== イベントリスナー ==================== */
+    window.addEventListener('resize', resizeWorldCanvas);
+
     document.getElementById('toggleSoundBtn').addEventListener('click', () => {
       state.soundEnabled = !state.soundEnabled;
       saveState();
@@ -1683,17 +1863,21 @@
       buildMode = !buildMode;
       selectedFurnitureUid = null;
       renderBuildBar();
-      showToast(buildMode ? 'もようがえモードON！家具を動かしたり追加できるよ' : 'もようがえモードを終了したよ');
+      showToast(buildMode ? 'もようがえモードON！上下左右に動かせるよ' : 'もようがえモードを終了したよ');
     });
 
-    document.getElementById('moveFurnLeftBtn').addEventListener('click', () => {
+    const nudgeFurniture = (dx, dy) => {
       const f = getCurrentRoom().furniture.find((x) => x.uid === selectedFurnitureUid);
-      if (f) { f.x = Math.max(20, f.x - 16); saveState(); }
-    });
-    document.getElementById('moveFurnRightBtn').addEventListener('click', () => {
-      const f = getCurrentRoom().furniture.find((x) => x.uid === selectedFurnitureUid);
-      if (f) { f.x = Math.min(WORLD_WIDTH - f.w - 20, f.x + 16); saveState(); }
-    });
+      if (!f) return;
+      f.x = Math.max(20, Math.min(WORLD_WIDTH - f.w - 20, f.x + dx));
+      f.yOffset = Math.max(0, Math.min(260, (f.yOffset || 0) + dy));
+      saveState();
+    };
+    document.getElementById('moveFurnLeftBtn').addEventListener('click', () => nudgeFurniture(-16, 0));
+    document.getElementById('moveFurnRightBtn').addEventListener('click', () => nudgeFurniture(16, 0));
+    document.getElementById('moveFurnUpBtn').addEventListener('click', () => nudgeFurniture(0, 14));
+    document.getElementById('moveFurnDownBtn').addEventListener('click', () => nudgeFurniture(0, -14));
+
     document.getElementById('assignCardToFurnBtn').addEventListener('click', () => {
       const f = getCurrentRoom().furniture.find((x) => x.uid === selectedFurnitureUid);
       if (f && f.canHoldCard) openAssignCardModal(f);
@@ -1707,7 +1891,7 @@
       showToast('家具を 片付けたよ');
     });
 
-    // プロフィール＆ドット絵エディタイベント
+    // プロフィール＆ドット絵家具保存
     document.getElementById('openProfileBtn').addEventListener('click', () => openProfileModal(false));
     document.getElementById('closeProfileModalBtn').addEventListener('click', () => document.getElementById('profileModal').classList.add('hidden'));
     document.getElementById('tabPixelPresetBtn').addEventListener('click', () => switchAvatarSubTab('preset'));
@@ -1718,6 +1902,26 @@
       state.profile.pixelGrid = Array(12).fill('000000000000');
       pixelEraserMode = false;
       initPixelEditor();
+    });
+
+    document.getElementById('saveCustomFurnitureFromPixelBtn').addEventListener('click', () => {
+      const fName = prompt('このドット絵家具の なまえをつけてね！', 'じぶんのドット家具');
+      if (!fName || !fName.trim()) return;
+      const isPlat = confirm('この家具のうえに キャラクターが 乗れるようにしますか？\n（OK＝乗れる足場 ／ キャンセル＝飾る棚・オブジェ）');
+      state.customFurniture.push({
+        id: 'cf_' + Date.now(),
+        name: fName.trim(),
+        grid: [...state.profile.pixelGrid],
+        palette: { ...state.profile.pixelPalette },
+        w: 76,
+        h: 76,
+        platform: isPlat,
+        canHoldCard: !isPlat
+      });
+      saveState();
+      renderBuildBar();
+      playChime();
+      showToast(`マイ家具「${fName.trim()}」を 保存したよ！もようがえから置けるよ`);
     });
 
     document.getElementById('saveProfileBtn').addEventListener('click', () => {
@@ -1735,7 +1939,7 @@
       showToast(`「${worldName}」を ほぞんしたよ！`);
     });
 
-    // 部屋モーダルイベント
+    // 部屋モーダル
     document.getElementById('openAddRoomBtn').addEventListener('click', () => openRoomModal(null));
     document.getElementById('openCustomizeRoomBtn').addEventListener('click', () => openRoomModal(getCurrentRoom()));
     document.getElementById('closeRoomModalBtn').addEventListener('click', () => document.getElementById('roomModal').classList.add('hidden'));
@@ -1795,7 +1999,7 @@
       document.getElementById('roomModal').classList.add('hidden');
     });
 
-    // カード作成モーダル
+    // カード作成
     document.getElementById('quickCreateBtn').addEventListener('click', openCreateCardModal);
     document.getElementById('closeCreateModalBtn').addEventListener('click', () => document.getElementById('createCardModal').classList.add('hidden'));
     document.getElementById('cardPhotoDrop').addEventListener('click', (e) => {
@@ -1834,7 +2038,6 @@
       state.cards.unshift(newCard);
       syncPhotoCache();
 
-      // 選んだ部屋の空いている展示家具に自動で飾る
       newCard.roomIds.forEach((rid) => {
         const rm = state.rooms.find((r) => r.id === rid);
         if (rm) {
@@ -1861,13 +2064,12 @@
       showToast(newCard.roomIds.length > 0 ? `「${title}」を ほぞんして 飾ったよ！` : `「${title}」を 保管したよ！`);
     });
 
-    // アーカイブ＆詳細＆飾り付けモーダル
+    // アーカイブ・詳細・飾り付け
     document.getElementById('quickArchiveBtn').addEventListener('click', openArchiveModal);
     document.getElementById('closeArchiveModalBtn').addEventListener('click', () => document.getElementById('archiveModal').classList.add('hidden'));
     document.getElementById('archiveSearchInput').addEventListener('input', renderArchiveCards);
     document.getElementById('archiveMonthSelect').addEventListener('change', renderArchiveCards);
     document.getElementById('archiveStatusSelect').addEventListener('change', renderArchiveCards);
-
     document.getElementById('closeAssignModalBtn').addEventListener('click', () => document.getElementById('assignCardModal').classList.add('hidden'));
 
     const closeDetail = () => document.getElementById('cardDetailModal').classList.add('hidden');
@@ -1885,7 +2087,7 @@
       showToast('きろくを 消しました');
     });
 
-    // キャンバス上の移動＆ドラッグハウジング
+    // コントローラーパッド＆キャンバス操作
     const bindHold = (id, dir) => {
       const b = document.getElementById(id);
       b.addEventListener('pointerdown', () => { holdMoveDir = dir; });
@@ -1893,25 +2095,34 @@
     };
     bindHold('moveLeftBtn', -1);
     bindHold('moveRightBtn', 1);
+    document.getElementById('jumpUpBtn').addEventListener('click', () => {
+      if (isOverLadder()) {
+        player.y = Math.min(260, player.y + 28);
+        playStep();
+      } else {
+        jumpPlayer();
+      }
+    });
     document.getElementById('interactBtn').addEventListener('click', triggerInteract);
 
     canvas.addEventListener('pointerdown', (e) => {
       const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
-      const wx = (e.clientX - rect.left) * scaleX + player.cameraX;
-      const wy = (e.clientY - rect.top) * scaleY;
+      const scale = getWorldScale();
+      const floorWorldY = getFloorScreenY() / scale;
+      const wx = ((e.clientX - rect.left) * (canvas.width / rect.width)) / scale + player.cameraX;
+      const wy = ((e.clientY - rect.top) * (canvas.height / rect.height)) / scale;
 
       const room = getCurrentRoom();
 
       if (buildMode) {
         for (let i = room.furniture.length - 1; i >= 0; i--) {
           const f = room.furniture[i];
-          const hr = getFurnitureHitRect(f);
-          if (wx >= hr.x - 6 && wx <= hr.x + hr.w + 6 && wy >= hr.y - 6 && wy <= hr.y + hr.h + 6) {
+          const topY = floorWorldY - (f.yOffset || 0) - f.h;
+          if (wx >= f.x - 6 && wx <= f.x + f.w + 6 && wy >= topY - 6 && wy <= topY + f.h + 6) {
             selectedFurnitureUid = f.uid;
             draggingFurnitureUid = f.uid;
             dragOffsetX = wx - f.x;
+            dragOffsetY = wy - topY;
             renderBuildBar();
             return;
           }
@@ -1921,12 +2132,12 @@
         return;
       }
 
-      // 通常モード：家具やドアをタップしたらそこまで歩いて調べる
+      // 通常モード：家具やドアをタップ
       for (const f of room.furniture) {
-        const hr = getFurnitureHitRect(f);
-        if (wx >= hr.x - 8 && wx <= hr.x + hr.w + 8 && wy >= hr.y - 16 && wy <= hr.y + hr.h + 8) {
+        const topY = floorWorldY - (f.yOffset || 0) - f.h;
+        if (wx >= f.x - 8 && wx <= f.x + f.w + 8 && wy >= topY - 14 && wy <= topY + f.h + 8) {
           const dest = Math.max(40, Math.min(WORLD_WIDTH - 40, f.x + f.w / 2));
-          if (Math.abs(player.x - dest) < 58) {
+          if (Math.abs(player.x - dest) < 70 && Math.abs(player.y - (f.yOffset || 0)) < 110) {
             triggerInteract();
           } else {
             player.targetX = dest;
@@ -1937,10 +2148,10 @@
 
       const otherRooms = state.rooms.filter((r) => r.id !== room.id);
       if (otherRooms.length > 0) {
-        const dx = WORLD_WIDTH - 130;
-        if (wx >= dx - 8 && wx <= dx + 84 && wy >= FLOOR_Y - 125 && wy <= FLOOR_Y) {
-          const dest = dx + 38;
-          if (Math.abs(player.x - dest) < 58) triggerInteract();
+        const dx = WORLD_WIDTH - 140;
+        if (wx >= dx - 8 && wx <= dx + 96 && wy >= floorWorldY - 140 && wy <= floorWorldY) {
+          const dest = dx + 44;
+          if (Math.abs(player.x - dest) < 70) triggerInteract();
           else player.targetX = dest;
           return;
         }
@@ -1952,11 +2163,17 @@
     canvas.addEventListener('pointermove', (e) => {
       if (!buildMode || !draggingFurnitureUid) return;
       const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const wx = (e.clientX - rect.left) * scaleX + player.cameraX;
+      const scale = getWorldScale();
+      const floorWorldY = getFloorScreenY() / scale;
+      const wx = ((e.clientX - rect.left) * (canvas.width / rect.width)) / scale + player.cameraX;
+      const wy = ((e.clientY - rect.top) * (canvas.height / rect.height)) / scale;
+
       const f = getCurrentRoom().furniture.find((x) => x.uid === draggingFurnitureUid);
       if (f) {
         f.x = Math.max(20, Math.min(WORLD_WIDTH - f.w - 20, Math.round(wx - dragOffsetX)));
+        const newTopY = wy - dragOffsetY;
+        const newYOffset = floorWorldY - newTopY - f.h;
+        f.yOffset = Math.max(0, Math.min(260, Math.round(newYOffset)));
         saveState();
       }
     });
@@ -1964,7 +2181,16 @@
     window.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysPressed.left = true;
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysPressed.right = true;
-      if ((e.key === ' ' || e.key === 'Enter') && document.querySelector('.fixed:not(.hidden)') === null) {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        keysPressed.up = true;
+        if (!isOverLadder()) jumpPlayer();
+      }
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keysPressed.down = true;
+      if (e.key === ' ' && document.querySelector('.fixed:not(.hidden)') === null) {
+        e.preventDefault();
+        jumpPlayer();
+      }
+      if (e.key === 'Enter' && document.querySelector('.fixed:not(.hidden)') === null) {
         e.preventDefault();
         triggerInteract();
       }
@@ -1972,10 +2198,13 @@
     window.addEventListener('keyup', (e) => {
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysPressed.left = false;
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysPressed.right = false;
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keysPressed.up = false;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keysPressed.down = false;
     });
 
     /* ==================== 起動 ==================== */
     loadState();
+    resizeWorldCanvas();
     renderHeaderAndTabs();
     requestAnimationFrame(gameLoop);
     if (!state.initialized) {
