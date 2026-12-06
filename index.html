@@ -2,8 +2,8 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>マイワールド - じぶんだけの作品・発明ポートフォリオ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>マイワールド基地 - じぶんだけの秘密基地＆作品ポートフォリオ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -16,14 +16,15 @@
 
     body {
       font-family: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #F4EFE6;
+      background-color: #EAE3D5;
       color: #2B2927;
       margin: 0;
-      padding-bottom: 86px;
+      padding-bottom: 16px;
+      user-select: none;
     }
 
     .app-shell {
-      max-width: 720px;
+      max-width: 820px;
       margin: 0 auto;
       min-height: 100vh;
     }
@@ -41,439 +42,206 @@
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     .pop-in {
-      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* 部屋テーマごとの背景パターン */
-    .theme-museum {
-      background-color: #FAF6EE;
-      background-image: radial-gradient(#E3D7C1 1px, transparent 1px);
-      background-size: 18px 18px;
-      border-color: #C9A96E;
-    }
-    .theme-history {
-      background-color: #F5EFE4;
-      background-image: linear-gradient(90deg, rgba(168, 134, 92, 0.08) 1px, transparent 1px),
-                        linear-gradient(rgba(168, 134, 92, 0.08) 1px, transparent 1px);
-      background-size: 24px 24px;
-      border-color: #9C7853;
-    }
-    .theme-lab {
-      background-color: #EFF6FA;
-      background-image: linear-gradient(90deg, rgba(59, 130, 180, 0.12) 1px, transparent 1px),
-                        linear-gradient(rgba(59, 130, 180, 0.12) 1px, transparent 1px);
-      background-size: 16px 16px;
-      border-color: #4A8DB7;
-    }
-    .theme-workshop {
-      background-color: #FBF1E3;
-      background-image: repeating-linear-gradient(0deg, rgba(180, 120, 60, 0.06), rgba(180, 120, 60, 0.06) 14px, transparent 14px, transparent 28px);
-      border-color: #B87A3D;
-    }
-    .theme-treasure {
-      background-color: #FFF7E2;
-      background-image: radial-gradient(#F0C76B 1.2px, transparent 1.2px);
-      background-size: 22px 22px;
-      border-color: #D99B26;
-    }
-    .theme-gameroom {
-      background-color: #242138;
-      background-image: radial-gradient(rgba(139, 92, 246, 0.25) 1.5px, transparent 1.5px);
-      background-size: 20px 20px;
-      border-color: #7C5CFA;
-      color: #F8F7FF;
-    }
-    .theme-aquarium {
-      background-color: #E6F6FA;
-      background-image: radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.18) 0, transparent 40px),
-                        radial-gradient(circle at 80% 70%, rgba(14, 165, 233, 0.15) 0, transparent 50px);
-      border-color: #2B9EB3;
-    }
-    .theme-zoo {
-      background-color: #EEF7E8;
-      background-image: radial-gradient(#9FD18B 1.2px, transparent 1.2px);
-      background-size: 20px 20px;
-      border-color: #5C9E48;
+    canvas#worldCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 20px;
+      touch-action: manipulation;
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- ==================== トップヘッダー ==================== -->
-    <header class="sticky top-0 z-20 px-3 pt-2.5 pb-2 bg-[#F4EFE6]/95 backdrop-blur-sm border-b border-[#E2D8C7]">
-      <div class="flex items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-2xl border-2 border-[#DFD5C0] shadow-[0_3px_0_rgba(120,98,74,0.12)]">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div id="headerAvatar" class="w-10 h-10 rounded-2xl bg-[#FFF4DF] border-2 border-[#E6B86A] flex items-center justify-center text-2xl shrink-0">🧭</div>
-          <div class="min-w-0">
-            <h1 id="headerWorldName" class="text-base sm:text-lg font-black text-[#2B4C3F] truncate leading-tight">わたしのマイワールド</h1>
-            <p id="headerOwnerLabel" class="text-[11px] font-bold text-[#7A6F62] truncate">館長：ぼうけんか</p>
+  <div class="app-shell px-2.5 sm:px-4 pt-2.5 space-y-2.5">
+    <!-- ==================== トップバー ==================== -->
+    <header class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-2xl border-2 border-[#D6CBB7] shadow-[0_3px_0_rgba(110,90,65,0.12)]">
+      <div class="flex items-center gap-2 min-w-0">
+        <div id="headerAvatar" class="w-9 h-9 rounded-xl bg-[#FFF4DF] border-2 border-[#E6B86A] flex items-center justify-center text-xl shrink-0">🧭</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="headerWorldName" class="text-sm sm:text-base font-black text-[#233D32] truncate">わたしのひみつ基地</h1>
+            <span id="headerCardCount" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#EAF5EA] text-[#2B593B] shrink-0">0 こ</span>
           </div>
+          <p id="headerOwnerLabel" class="text-[10px] font-bold text-[#7A6F62] truncate">館長：ぼうけんか</p>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <div class="bg-[#F6F1E7] px-2.5 py-1 rounded-xl text-center border border-[#E2D8C7]">
-            <div class="text-[9px] font-bold text-[#7A6F62] leading-none">きろく</div>
-            <div id="headerTotalCount" class="text-xs font-black text-[#2B4C3F] mt-0.5">0 こ</div>
-          </div>
-          <button
-            type="button"
-            id="openProfileSettingsBtn"
-            title="ワールドやアバターの設定"
-            class="px-2.5 py-2 rounded-xl bg-[#FAF7F0] hover:bg-[#EFE8D8] border-2 border-[#DFD5C0] text-xs font-bold text-[#5C5349] whitespace-nowrap"
-          >
-            ⚙️ せってい
-          </button>
-        </div>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button
+          type="button"
+          id="toggleSoundBtn"
+          title="効果音のON/OFF"
+          class="px-2 py-1.5 rounded-xl bg-[#FAF7F0] border border-[#D6CBB7] text-xs font-bold text-[#5C5349]"
+        >
+          🔊
+        </button>
+        <button
+          type="button"
+          id="openProfileBtn"
+          class="px-2.5 py-1.5 rounded-xl bg-[#FAF7F0] border border-[#D6CBB7] text-xs font-bold text-[#5C5349] whitespace-nowrap"
+        >
+          ⚙️ せってい
+        </button>
       </div>
     </header>
 
-    <main class="px-3 pt-3 space-y-4">
-      <!-- ==================== 1. マイワールド（部屋展示）画面 ==================== -->
-      <section id="viewWorld" class="space-y-3">
-        <!-- 部屋切り替えバー ＋ 新しい部屋を作るボタン -->
-        <div class="flex items-center gap-1.5">
-          <div id="roomTabsBar" class="flex-1 flex gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+    <!-- ==================== 部屋（フロア・部屋）移動バー ==================== -->
+    <div class="flex items-center gap-1.5">
+      <div id="roomTabsBar" class="flex-1 flex gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+      <button
+        type="button"
+        id="openAddRoomBtn"
+        class="shrink-0 px-3 py-1.5 rounded-xl bg-[#E59A3C] text-white text-xs font-black shadow-[0_3px_0_#B8721E] active:translate-y-0.5 whitespace-nowrap"
+      >
+        ＋ へやを作る
+      </button>
+    </div>
+
+    <!-- ==================== 秘密基地・ドールハウス ステージ ==================== -->
+    <section class="bg-white rounded-3xl border-2 border-[#D6CBB7] p-2.5 sm:p-3.5 space-y-2.5 shadow-[0_5px_0_rgba(110,90,65,0.12)]">
+      <!-- 部屋情報＆アクションバー -->
+      <div class="flex items-center justify-between gap-2 flex-wrap px-1">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="roomFloorBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#233D32] text-white">1F</span>
+            <span id="roomThemeBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#FFF5E6] text-[#B86B14] border border-[#F3C98B]">🖼️ 美術館</span>
+            <h2 id="roomTitleText" class="text-sm sm:text-base font-black text-[#233D32] truncate">エントランス＆展示室</h2>
+          </div>
+          <p id="roomDescText" class="text-[11px] text-[#6D6256] truncate mt-0.5">歩いて家具や展示物に近づいて「しらべる」を押そう！</p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            id="openAddRoomBtn"
-            class="shrink-0 px-3 py-2 rounded-xl bg-[#E59A3C] text-white text-xs font-black shadow-[0_3px_0_#B8721E] active:translate-y-0.5 transition whitespace-nowrap"
+            id="openPickForRoomBtn"
+            class="px-2.5 py-1.5 rounded-xl bg-[#EAF5EA] hover:bg-[#D9EEDB] text-[#233D32] border border-[#84C08A] text-xs font-bold whitespace-nowrap"
           >
-            ＋ へやを作る
+            🖼️ 飾るカード
           </button>
-        </div>
-
-        <!-- 選択中の部屋スペース -->
-        <div id="roomStage" class="rounded-3xl border-[3px] p-4 shadow-[0_6px_0_rgba(0,0,0,0.08)] transition-all relative overflow-hidden theme-museum">
-          <!-- 背景画像レイヤー（カスタム画像設定時） -->
-          <div id="roomCustomBgLayer" class="hidden absolute inset-0 bg-cover bg-center opacity-25 pointer-events-none"></div>
-
-          <div class="relative z-10 space-y-3.5">
-            <!-- 部屋のヘッダー情報 -->
-            <div class="flex items-start justify-between gap-2 bg-white/90 backdrop-blur-sm p-3 rounded-2xl border border-black/10 text-[#2B2927]">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span id="roomThemeBadge" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-[#EFE8D8] text-[#5C5349]">🖼️ 美術館</span>
-                  <span id="roomItemCountBadge" class="text-[11px] font-bold text-[#6D6256]">てんじ：0 こ</span>
-                </div>
-                <h2 id="roomTitleText" class="text-lg font-black text-[#233D32] mt-1 leading-tight">はじめての展示室</h2>
-                <p id="roomDescText" class="text-xs text-[#6D6256] mt-0.5 leading-relaxed">お気に入りの作品や発明を飾ろう！</p>
-              </div>
-              <button
-                type="button"
-                id="openCustomizeRoomBtn"
-                class="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFF5E6] hover:bg-[#FFE9C7] text-[#B86B14] border-2 border-[#F3C98B] text-xs font-bold whitespace-nowrap"
-              >
-                🎨 へやを飾る・変更
-              </button>
-            </div>
-
-            <!-- インテリア装飾シェルフ -->
-            <div id="roomDecorBar" class="hidden flex items-center justify-center gap-3 py-1.5 px-3 rounded-2xl bg-white/80 backdrop-blur-sm border border-black/10 text-2xl select-none"></div>
-
-            <!-- アバター案内人メッセージ -->
-            <div class="flex items-center gap-2.5 bg-white/92 backdrop-blur-sm px-3 py-2.5 rounded-2xl border border-black/10 text-[#2B2927]">
-              <div id="roomGuideAvatar" class="text-2xl shrink-0">🧭</div>
-              <p id="roomGuideSpeech" class="text-xs font-bold text-[#3D3730] leading-snug">
-                ようこそ！このへやに かざりたい 作品を えらんでみよう！
-              </p>
-            </div>
-
-            <!-- 展示モード切り替え＆作品追加バー -->
-            <div class="flex items-center justify-between gap-2 flex-wrap bg-white/85 backdrop-blur-sm px-3 py-2 rounded-2xl border border-black/10 text-[#2B2927]">
-              <div class="flex items-center gap-1 bg-[#F2ECE1] p-1 rounded-xl">
-                <button
-                  type="button"
-                  id="modeStandardBtn"
-                  class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#233D32] shadow-sm transition"
-                >
-                  A：いつもの棚
-                </button>
-                <button
-                  type="button"
-                  id="modeCustomLayoutBtn"
-                  class="px-2.5 py-1 rounded-lg text-xs font-bold text-[#6D6256] transition"
-                >
-                  B：こだわり展示
-                </button>
-              </div>
-              <button
-                type="button"
-                id="openPickForRoomBtn"
-                class="px-3 py-1.5 rounded-xl bg-[#3E7B53] text-white text-xs font-bold shadow-[0_2px_0_#2B593B] active:translate-y-0.5 transition whitespace-nowrap"
-              >
-                ＋ きろくから飾る
-              </button>
-            </div>
-
-            <!-- 部屋に飾られている作品一覧 -->
-            <div id="roomItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-
-            <!-- 部屋が空のときの案内 -->
-            <div id="roomEmptyState" class="hidden bg-white/92 backdrop-blur-sm rounded-2xl p-6 text-center space-y-2.5 border-2 border-dashed border-black/15 text-[#2B2927]">
-              <div class="text-3xl">✨</div>
-              <div class="font-bold text-sm text-[#233D32]">このへやには まだ なにも かざられていないよ</div>
-              <p class="text-xs text-[#6D6256] leading-relaxed">
-                「＋ きろくから飾る」で これまで作った 作品を ならべるか、<br />
-                下の「きろくする」から あたらしい 作品を 作ってみよう！
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== 2. きろくする（カード作成）画面 ==================== -->
-      <section id="viewCreate" class="hidden space-y-3.5">
-        <div class="bg-white rounded-3xl border-2 border-[#DFD5C0] p-4 space-y-4 shadow-[0_4px_0_rgba(120,98,74,0.1)]">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-black text-[#233D32] flex items-center gap-1.5">
-              <span>✏️</span>
-              <span>あたらしい きろくカードを作る</span>
-            </h2>
-            <span class="text-[11px] font-bold text-[#8B6B4A] bg-[#F7F1E5] px-2.5 py-0.5 rounded-full">飾らなくてもOK</span>
-          </div>
-
-          <!-- ジャンル選択 -->
-          <div class="space-y-1.5">
-            <div class="text-xs font-bold text-[#5C5349]">① どんな きろく？</div>
-            <div id="createGenreGrid" class="grid grid-cols-2 gap-2"></div>
-          </div>
-
-          <!-- タイトル -->
-          <div class="space-y-1">
-            <label for="cardTitleInput" class="block text-xs font-bold text-[#5C5349]">② タイトル・なまえ（ひっす）</label>
-            <input
-              type="text"
-              id="cardTitleInput"
-              maxlength="40"
-              placeholder="例：ペットボトルロケット、オリジナルカードゲーム"
-              class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-sm font-bold focus:outline-none focus:border-[#3E7B53] focus:bg-white"
-            />
-          </div>
-
-          <!-- 写真・画像 -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-[#5C5349]">③ しゃしん・え（なくてもOK）</span>
-            </div>
-            <input type="file" id="cardPhotoInput" accept="image/*" class="hidden" />
-            <div
-              id="cardPhotoDrop"
-              class="border-2 border-dashed border-[#C9B99A] bg-[#FAF7F0] rounded-2xl p-4 text-center cursor-pointer hover:border-[#3E7B53] transition"
-            >
-              <div id="cardPhotoPlaceholder" class="space-y-1 py-1">
-                <div class="text-2xl">📷</div>
-                <div class="text-xs font-bold text-[#3E7B53]">タップして しゃしん・画像を えらぶ</div>
-              </div>
-              <div id="cardPhotoPreviewWrap" class="hidden space-y-2">
-                <img id="cardPhotoPreviewImg" alt="プレビュー" class="max-h-56 mx-auto rounded-xl border border-[#DFD5C0] object-cover" />
-                <button type="button" id="cardPhotoRemoveBtn" class="text-xs font-bold text-[#C0392B] underline">しゃしんを けす</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- ジャンル別動的フィールド -->
-          <div class="space-y-3 pt-1 border-t border-dashed border-[#E8DEC8]">
-            <div class="space-y-1">
-              <label id="dynamicField1Label" for="dynamicField1Input" class="block text-xs font-bold text-[#5C5349]">④ つかった材料・どうぐ</label>
-              <textarea
-                id="dynamicField1Input"
-                rows="2"
-                maxlength="300"
-                placeholder="例：だんぼーる、ペットボトル、セロハンテープ"
-                class="w-full px-3 py-2 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-sm focus:outline-none focus:border-[#3E7B53] focus:bg-white"
-              ></textarea>
-            </div>
-
-            <div class="space-y-1">
-              <label id="dynamicField2Label" for="dynamicField2Input" class="block text-xs font-bold text-[#5C5349]">⑤ くふうしたところ・ポイント</label>
-              <textarea
-                id="dynamicField2Input"
-                rows="3"
-                maxlength="500"
-                placeholder="例：はねを 3まい つけたら まっすぐ とぶようになった！"
-                class="w-full px-3 py-2 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-sm focus:outline-none focus:border-[#3E7B53] focus:bg-white"
-              ></textarea>
-            </div>
-          </div>
-
-          <!-- 日付＆キーワードタグ -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label for="cardDateInput" class="block text-xs font-bold text-[#5C5349] mb-1">⑥ 作った日・きろく日</label>
-              <input
-                type="date"
-                id="cardDateInput"
-                class="w-full px-3 py-2 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-xs font-bold focus:outline-none focus:border-[#3E7B53]"
-              />
-            </div>
-            <div>
-              <label for="cardTagsInput" class="block text-xs font-bold text-[#5C5349] mb-1">⑦ さがす用キーワード（任意）</label>
-              <input
-                type="text"
-                id="cardTagsInput"
-                maxlength="60"
-                placeholder="例：夏休み ロケット じっけん"
-                class="w-full px-3 py-2 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-xs font-bold focus:outline-none focus:border-[#3E7B53]"
-              />
-            </div>
-          </div>
-
-          <!-- 飾る部屋の選択（複数OK・選ばなければ保管のみ） -->
-          <div class="space-y-1.5 pt-2 border-t border-dashed border-[#E8DEC8]">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-[#5C5349]">⑧ どのへやに 飾る？（いくつでもOK）</span>
-              <span class="text-[11px] text-[#7A6F62]">えらばないと「保管のみ」になるよ</span>
-            </div>
-            <div id="createRoomCheckboxes" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
           <button
             type="button"
-            id="saveNewCardBtn"
-            class="w-full py-3.5 rounded-2xl bg-[#E59A3C] hover:bg-[#D88D2E] text-white font-black text-base shadow-[0_4px_0_#B8721E] active:translate-y-0.5 transition"
+            id="openCustomizeRoomBtn"
+            class="px-2.5 py-1.5 rounded-xl bg-[#FFF5E6] hover:bg-[#FFE9C7] text-[#B86B14] border border-[#F3C98B] text-xs font-bold whitespace-nowrap"
           >
-            ✨ カードを ほぞんする！
+            🎨 へやを飾る
           </button>
         </div>
-      </section>
+      </div>
 
-      <!-- ==================== 3. きろく一覧（さがす・すべて）画面 ==================== -->
-      <section id="viewArchive" class="hidden space-y-3">
-        <!-- 検索・絞り込みパネル -->
-        <div class="bg-white rounded-3xl border-2 border-[#DFD5C0] p-3.5 space-y-2.5 shadow-[0_4px_0_rgba(120,98,74,0.1)]">
-          <div class="flex gap-2">
-            <input
-              type="search"
-              id="archiveSearchInput"
-              placeholder="キーワードで さがす（タイトル・メモ・タグ）"
-              class="flex-1 px-3.5 py-2 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-xs font-bold focus:outline-none focus:border-[#3E7B53] focus:bg-white"
-            />
-          </div>
+      <!-- 横スクロール基地キャンバス -->
+      <div class="relative rounded-2xl border-2 border-[#CBBFA8] overflow-hidden bg-[#2A2622]">
+        <canvas id="worldCanvas" width="760" height="330"></canvas>
+      </div>
 
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar" id="archiveGenreFilterBar"></div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <select
-              id="archiveMonthSelect"
-              class="px-2.5 py-1.5 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-xs font-bold text-[#2E342E]"
-            ></select>
-            <select
-              id="archiveDisplayStatusSelect"
-              class="px-2.5 py-1.5 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-xs font-bold text-[#2E342E]"
-            >
-              <option value="ALL">すべて（飾った＋保管のみ）</option>
-              <option value="DISPLAYED">へやに 飾っているもの</option>
-              <option value="UNASSIGNED">まだ 飾っていないもの</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- カード一覧 -->
-        <div id="archiveCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-
-        <!-- 検索結果ゼロ -->
-        <div id="archiveEmptyState" class="hidden bg-white rounded-3xl border-2 border-[#DFD5C0] p-8 text-center space-y-2">
-          <div class="text-3xl">🔍</div>
-          <div class="font-bold text-sm text-[#233D32]">きろくが みつからないよ</div>
-          <p class="text-xs text-[#6D6256]">条件をかえるか、「きろくする」から新しいカードを作ってみよう！</p>
-        </div>
-      </section>
-    </main>
-
-    <!-- ==================== 下部ナビゲーション ==================== -->
-    <nav class="fixed bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur-sm border-t-2 border-[#DFD5C0]">
-      <div class="max-w-[720px] mx-auto grid grid-cols-3 p-1.5 gap-1.5">
+      <!-- キャラクター操作コントローラー（スマホ・PC両対応） -->
+      <div class="grid grid-cols-4 gap-1.5 pt-0.5">
         <button
           type="button"
-          id="navWorldBtn"
-          class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2 rounded-xl font-black text-xs bg-[#EAF5EA] text-[#233D32] border-2 border-[#3E7B53]"
+          id="moveLeftBtn"
+          class="py-2.5 rounded-xl bg-[#F4EFE6] active:bg-[#DFD5C0] border-2 border-[#D6CBB7] font-black text-sm text-[#233D32]"
         >
-          <span class="text-base leading-none">🏰</span>
-          <span>マイワールド</span>
+          ◀ ひだり
         </button>
         <button
           type="button"
-          id="navCreateBtn"
-          class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2 rounded-xl font-bold text-xs bg-[#FAF7F0] text-[#6D6256] border-2 border-transparent"
+          id="moveRightBtn"
+          class="py-2.5 rounded-xl bg-[#F4EFE6] active:bg-[#DFD5C0] border-2 border-[#D6CBB7] font-black text-sm text-[#233D32]"
         >
-          <span class="text-base leading-none">✏️</span>
-          <span>きろくする</span>
+          みぎ ▶
         </button>
         <button
           type="button"
-          id="navArchiveBtn"
-          class="flex flex-col sm:flex-row items-center justify-center gap-1 py-2 rounded-xl font-bold text-xs bg-[#FAF7F0] text-[#6D6256] border-2 border-transparent"
+          id="interactBtn"
+          class="col-span-2 py-2.5 rounded-xl bg-[#3E7B53] active:bg-[#2B593B] text-white font-black text-sm shadow-[0_3px_0_#2B593B]"
         >
-          <span class="text-base leading-none">🗂️</span>
-          <span>きろく一覧</span>
+          ✨ しらべる / どうぐを使う
         </button>
       </div>
-    </nav>
+
+      <!-- クイックアクセス（いつでも直接開けるボタン） -->
+      <div class="flex items-center justify-between gap-2 pt-1 border-t border-dashed border-[#E6DEC8]">
+        <div class="text-[10px] font-bold text-[#7A6F62] hidden sm:block">
+          操作：← → / A D で歩く、Space / Enter で調べる、キャンバスをタップでも移動＆調べられます
+        </div>
+        <div class="flex items-center gap-1.5 w-full sm:w-auto justify-end">
+          <button
+            type="button"
+            id="quickCreateBtn"
+            class="flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-[#E59A3C] text-white text-xs font-black shadow-[0_2px_0_#B8721E]"
+          >
+            ✏️ きろくする
+          </button>
+          <button
+            type="button"
+            id="quickArchiveBtn"
+            class="flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-[#FAF7F0] text-[#233D32] border border-[#D6CBB7] text-xs font-bold"
+          >
+            🗂️ きろく一覧（全件）
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== この部屋に飾られている作品ショートカット ==================== -->
+    <section class="bg-white rounded-3xl border-2 border-[#D6CBB7] p-3 space-y-2">
+      <div class="flex items-center justify-between px-1">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-black text-[#233D32]">このへやの展示物</span>
+          <span id="roomShelfCount" class="text-[11px] font-bold text-[#7A6F62]">0 こ</span>
+        </div>
+        <div class="flex items-center gap-1 bg-[#F2ECE1] p-0.5 rounded-lg">
+          <button type="button" id="layoutStandardBtn" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white text-[#233D32]">A：ならび順</button>
+          <button type="button" id="layoutCustomBtn" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-[#6D6256]">B：イチオシ・入替</button>
+        </div>
+      </div>
+      <div id="roomShelfList" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
   </div>
 
-  <!-- ==================== モーダル1：初回スタート / プロフィール設定 ==================== -->
-  <div id="profileModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl border-2 border-[#DFD5C0] max-w-md w-full p-5 space-y-4 pop-in my-auto">
+  <!-- ==================== モーダル1：プロフィール・ワールド設定 ==================== -->
+  <div id="profileModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-3xl border-2 border-[#D6CBB7] max-w-md w-full p-5 space-y-3.5 pop-in my-auto">
       <div class="text-center space-y-1">
-        <div class="text-3xl">✨🏰✨</div>
-        <h2 id="profileModalTitle" class="text-lg font-black text-[#233D32]">じぶんだけの ワールドを作ろう！</h2>
-        <p class="text-xs text-[#6D6256]">いつでも あとから へんこう できるよ</p>
+        <div class="text-3xl">🏕️✨</div>
+        <h2 id="profileModalTitle" class="text-base font-black text-[#233D32]">じぶんの秘密基地を作ろう！</h2>
+        <p class="text-[11px] text-[#6D6256]">あとから いつでも へんこう できるよ</p>
       </div>
 
-      <div class="space-y-1.5">
-        <div class="text-xs font-bold text-[#5C5349]">① アバター（じぶんの分身）を えらぼう</div>
+      <div>
+        <div class="text-xs font-bold text-[#5C5349] mb-1">① キャラクター（じぶん）を えらぼう</div>
         <div id="avatarPickerGrid" class="grid grid-cols-5 gap-1.5"></div>
       </div>
 
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label for="ownerNameInput" class="block text-xs font-bold text-[#5C5349] mb-1">② ニックネーム</label>
-          <input
-            type="text"
-            id="ownerNameInput"
-            maxlength="16"
-            placeholder="例：たろう"
-            class="w-full px-3 py-2 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-sm font-bold"
-          />
+          <label for="ownerNameInput" class="block text-xs font-bold text-[#5C5349] mb-1">② なまえ</label>
+          <input type="text" id="ownerNameInput" maxlength="14" placeholder="例：そら" class="w-full px-3 py-2 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold" />
         </div>
         <div>
-          <label for="ownerTitleSelect" class="block text-xs font-bold text-[#5C5349] mb-1">③ かたがき</label>
-          <select
-            id="ownerTitleSelect"
-            class="w-full px-2.5 py-2 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-sm font-bold"
-          >
-            <option value="館長">館長（かんちょう）</option>
-            <option value="博士">博士（はかせ）</option>
-            <option value="職人">職人（しょくにん）</option>
-            <option value="冒険家">冒険家（ぼうけんか）</option>
+          <label for="ownerTitleSelect" class="block text-xs font-bold text-[#5C5349] mb-1">③ しょうごう</label>
+          <select id="ownerTitleSelect" class="w-full px-2.5 py-2 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold">
+            <option value="館長">館長</option>
+            <option value="博士">博士</option>
+            <option value="職人">職人</option>
+            <option value="隊長">隊長</option>
             <option value="クリエイター">クリエイター</option>
           </select>
         </div>
       </div>
 
       <div>
-        <label for="worldNameInput" class="block text-xs font-bold text-[#5C5349] mb-1">④ マイワールドの なまえ</label>
-        <input
-          type="text"
-          id="worldNameInput"
-          maxlength="24"
-          placeholder="例：たろうのひみつミュージアム"
-          class="w-full px-3 py-2 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-sm font-bold"
-        />
+        <label for="worldNameInput" class="block text-xs font-bold text-[#5C5349] mb-1">④ ひみつ基地・ワールドのなまえ</label>
+        <input type="text" id="worldNameInput" maxlength="24" placeholder="例：そらのツリーハウス基地" class="w-full px-3 py-2 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold" />
       </div>
 
       <div class="flex gap-2 pt-1">
-        <button
-          type="button"
-          id="saveProfileBtn"
-          class="flex-1 py-3 rounded-2xl bg-[#3E7B53] text-white font-black text-sm shadow-[0_3px_0_#2B593B]"
-        >
-          この設定で スタート！
+        <button type="button" id="saveProfileBtn" class="flex-1 py-3 rounded-2xl bg-[#3E7B53] text-white font-black text-xs shadow-[0_3px_0_#2B593B]">
+          この設定で はじめる！
         </button>
-        <button
-          type="button"
-          id="closeProfileModalBtn"
-          class="hidden px-4 py-3 rounded-2xl bg-[#F2EDE2] text-[#6D6256] font-bold text-sm"
-        >
+        <button type="button" id="closeProfileModalBtn" class="hidden px-4 py-3 rounded-2xl bg-[#F2EDE2] text-[#6D6256] font-bold text-xs">
           とじる
         </button>
       </div>
@@ -481,125 +249,190 @@
   </div>
 
   <!-- ==================== モーダル2：部屋の作成・カスタマイズ ==================== -->
-  <div id="roomModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl border-2 border-[#DFD5C0] max-w-md w-full p-5 space-y-3.5 pop-in my-auto max-h-[90vh] overflow-y-auto">
+  <div id="roomModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-3xl border-2 border-[#D6CBB7] max-w-md w-full p-5 space-y-3 pop-in my-auto max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h2 id="roomModalTitle" class="text-base font-black text-[#233D32]">🎨 へやを作る・カスタマイズ</h2>
         <button type="button" id="closeRoomModalBtn" class="text-sm font-bold text-[#7A6F62] px-2 py-1">✕</button>
       </div>
 
-      <div>
-        <label for="roomNameInput" class="block text-xs font-bold text-[#5C5349] mb-1">① へやの なまえ</label>
-        <input
-          type="text"
-          id="roomNameInput"
-          maxlength="24"
-          placeholder="例：工作工房、メダカ水族館、ゲーム部屋"
-          class="w-full px-3 py-2 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-sm font-bold"
-        />
+      <div class="grid grid-cols-3 gap-2">
+        <div class="col-span-2">
+          <label for="roomNameInput" class="block text-xs font-bold text-[#5C5349] mb-1">① へやのなまえ</label>
+          <input type="text" id="roomNameInput" maxlength="22" placeholder="例：工作工房・地下ラボ" class="w-full px-3 py-2 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold" />
+        </div>
+        <div>
+          <label for="roomFloorInput" class="block text-xs font-bold text-[#5C5349] mb-1">階・エリア</label>
+          <input type="text" id="roomFloorInput" maxlength="8" placeholder="例：1F / 屋上" class="w-full px-2.5 py-2 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold" />
+        </div>
       </div>
 
       <div>
-        <label for="roomDescInput" class="block text-xs font-bold text-[#5C5349] mb-1">② へやの せつめい（ひとこと）</label>
-        <input
-          type="text"
-          id="roomDescInput"
-          maxlength="50"
-          placeholder="例：段ボールや木で作った作品をあつめたよ！"
-          class="w-full px-3 py-2 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] text-xs font-bold"
-        />
+        <label for="roomDescInput" class="block text-xs font-bold text-[#5C5349] mb-1">② へやのせつめい</label>
+        <input type="text" id="roomDescInput" maxlength="50" placeholder="例：発明品や生き物を飾る部屋！" class="w-full px-3 py-2 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold" />
       </div>
 
       <div>
-        <div class="text-xs font-bold text-[#5C5349] mb-1">③ へやの テーマ（ふんいき）</div>
+        <div class="text-xs font-bold text-[#5C5349] mb-1">③ へやのテーマ</div>
         <div id="roomThemeGrid" class="grid grid-cols-2 gap-1.5"></div>
       </div>
 
       <div>
-        <div class="text-xs font-bold text-[#5C5349] mb-1">④ へやに置く インテリア（いくつでもOK）</div>
+        <div class="text-xs font-bold text-[#5C5349] mb-1">④ 置くインテリア（いくつでもOK）</div>
         <div id="roomDecorPicker" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <div class="space-y-1.5 pt-1 border-t border-dashed border-[#E8DEC8]">
+      <div class="space-y-1 pt-1 border-t border-dashed border-[#E8DEC8]">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-[#5C5349]">⑤ じぶんの写真を かべがみ（背景）にする</span>
-          <button type="button" id="clearRoomBgImgBtn" class="hidden text-[11px] font-bold text-[#C0392B] underline">背景画像をけす</button>
+          <span class="text-xs font-bold text-[#5C5349]">⑤ じぶんの写真を かべがみにする</span>
+          <button type="button" id="clearRoomBgImgBtn" class="hidden text-[11px] font-bold text-[#C0392B] underline">背景をけす</button>
         </div>
         <input type="file" id="roomBgImgInput" accept="image/*" class="hidden" />
-        <button
-          type="button"
-          id="pickRoomBgImgBtn"
-          class="w-full py-2 rounded-xl border-2 border-dashed border-[#C9B99A] bg-[#FAF7F0] text-xs font-bold text-[#3E7B53]"
-        >
+        <button type="button" id="pickRoomBgImgBtn" class="w-full py-2 rounded-xl border-2 border-dashed border-[#C9B99A] bg-[#FAF7F0] text-xs font-bold text-[#3E7B53]">
           🖼️ しゃしんを えらんで 背景にする
         </button>
       </div>
 
       <div class="flex gap-2 pt-2">
-        <button
-          type="button"
-          id="saveRoomBtn"
-          class="flex-1 py-3 rounded-2xl bg-[#3E7B53] text-white font-black text-sm shadow-[0_3px_0_#2B593B]"
-        >
+        <button type="button" id="saveRoomBtn" class="flex-1 py-3 rounded-2xl bg-[#3E7B53] text-white font-black text-xs shadow-[0_3px_0_#2B593B]">
           ほぞんする
         </button>
-        <button
-          type="button"
-          id="deleteRoomBtn"
-          class="hidden px-3.5 py-3 rounded-2xl bg-[#FFF0EE] text-[#C0392B] border border-[#F5C2BA] font-bold text-xs"
-        >
-          このへやを消す
+        <button type="button" id="deleteRoomBtn" class="hidden px-3.5 py-3 rounded-2xl bg-[#FFF0EE] text-[#C0392B] border border-[#F5C2BA] font-bold text-xs">
+          へやを消す
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== モーダル3：記録一覧からこの部屋へ飾る ==================== -->
-  <div id="pickForRoomModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl border-2 border-[#DFD5C0] max-w-md w-full p-5 space-y-3 pop-in max-h-[85vh] flex flex-col">
+  <!-- ==================== モーダル3：きろくカードを作る ==================== -->
+  <div id="createCardModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-3xl border-2 border-[#D6CBB7] max-w-lg w-full p-5 space-y-3 pop-in my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-black text-[#233D32]">✏️ あたらしい きろくカードを作る</h2>
+        <button type="button" id="closeCreateModalBtn" class="text-sm font-bold text-[#7A6F62] px-2 py-1">✕</button>
+      </div>
+
+      <div id="createGenreGrid" class="grid grid-cols-2 gap-1.5"></div>
+
+      <div>
+        <label for="cardTitleInput" class="block text-xs font-bold text-[#5C5349] mb-1">タイトル・なまえ（ひっす）</label>
+        <input type="text" id="cardTitleInput" maxlength="40" placeholder="例：段ボールの秘密基地・オリジナルカードゲーム" class="w-full px-3 py-2 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold" />
+      </div>
+
+      <div>
+        <span class="block text-xs font-bold text-[#5C5349] mb-1">しゃしん・え（なくてもOK）</span>
+        <input type="file" id="cardPhotoInput" accept="image/*" class="hidden" />
+        <div id="cardPhotoDrop" class="border-2 border-dashed border-[#C9B99A] bg-[#FAF7F0] rounded-2xl p-3 text-center cursor-pointer">
+          <div id="cardPhotoPlaceholder" class="space-y-0.5 py-1">
+            <div class="text-xl">📷</div>
+            <div class="text-xs font-bold text-[#3E7B53]">タップして しゃしん・画像を えらぶ</div>
+          </div>
+          <div id="cardPhotoPreviewWrap" class="hidden space-y-1.5">
+            <img id="cardPhotoPreviewImg" alt="プレビュー" class="max-h-48 mx-auto rounded-xl object-cover" />
+            <button type="button" id="cardPhotoRemoveBtn" class="text-[11px] font-bold text-[#C0392B] underline">しゃしんを けす</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label id="dynamicField1Label" for="dynamicField1Input" class="block text-xs font-bold text-[#5C5349] mb-1">つかった材料・どうぐ</label>
+        <textarea id="dynamicField1Input" rows="2" maxlength="300" class="w-full px-3 py-2 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs"></textarea>
+      </div>
+
+      <div>
+        <label id="dynamicField2Label" for="dynamicField2Input" class="block text-xs font-bold text-[#5C5349] mb-1">くふうしたところ・ポイント</label>
+        <textarea id="dynamicField2Input" rows="2" maxlength="500" class="w-full px-3 py-2 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label for="cardDateInput" class="block text-xs font-bold text-[#5C5349] mb-1">日付</label>
+          <input type="date" id="cardDateInput" class="w-full px-2.5 py-1.5 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold" />
+        </div>
+        <div>
+          <label for="cardTagsInput" class="block text-xs font-bold text-[#5C5349] mb-1">キーワード・タグ</label>
+          <input type="text" id="cardTagsInput" maxlength="60" placeholder="例：工作 実験 虫" class="w-full px-2.5 py-1.5 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold" />
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-bold text-[#5C5349]">どのへやに 飾る？（複数OK・なし＝保管のみ）</span>
+        </div>
+        <div id="createRoomCheckboxes" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <button type="button" id="saveNewCardBtn" class="w-full py-3 rounded-2xl bg-[#E59A3C] text-white font-black text-sm shadow-[0_3px_0_#B8721E]">
+        ✨ カードを ほぞんする！
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル4：全きろく一覧（アーカイブ） ==================== -->
+  <div id="archiveModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl border-2 border-[#D6CBB7] max-w-2xl w-full p-4 space-y-3 pop-in max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <h2 class="text-base font-black text-[#233D32]">🗂️ きろく一覧（飾ったもの・保管のみぜんぶ）</h2>
+        <button type="button" id="closeArchiveModalBtn" class="text-sm font-bold text-[#7A6F62] px-2 py-1">✕</button>
+      </div>
+
+      <div class="space-y-2 shrink-0">
+        <input type="search" id="archiveSearchInput" placeholder="キーワードで さがす（タイトル・メモ・タグ）" class="w-full px-3 py-2 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold" />
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar" id="archiveGenreFilterBar"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="archiveMonthSelect" class="px-2.5 py-1.5 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold"></select>
+          <select id="archiveStatusSelect" class="px-2.5 py-1.5 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] text-xs font-bold">
+            <option value="ALL">すべて（飾った＋保管のみ）</option>
+            <option value="DISPLAYED">へやに 飾っているもの</option>
+            <option value="UNASSIGNED">まだ 飾っていないもの</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="archiveCardsGrid" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-0.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル5：この部屋に飾るカードを選ぶ ==================== -->
+  <div id="pickForRoomModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl border-2 border-[#D6CBB7] max-w-md w-full p-5 space-y-3 pop-in max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between shrink-0">
         <h2 class="text-base font-black text-[#233D32]">🖼️ このへやに 飾るカードをえらぶ</h2>
         <button type="button" id="closePickForRoomBtn" class="text-sm font-bold text-[#7A6F62] px-2 py-1">✕</button>
       </div>
-      <p class="text-xs text-[#6D6256] shrink-0">チェックを入れると このへやに 飾られるよ（ほかのへやにも同時に飾れます）</p>
       <div id="pickForRoomList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
-      <button
-        type="button"
-        id="donePickForRoomBtn"
-        class="shrink-0 w-full py-3 rounded-2xl bg-[#3E7B53] text-white font-black text-sm shadow-[0_3px_0_#2B593B]"
-      >
+      <button type="button" id="donePickForRoomBtn" class="shrink-0 w-full py-3 rounded-2xl bg-[#3E7B53] text-white font-black text-xs shadow-[0_3px_0_#2B593B]">
         かんりょう！
       </button>
     </div>
   </div>
 
-  <!-- ==================== モーダル4：作品カード詳細＆飾る部屋の変更 ==================== -->
-  <div id="cardDetailModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl border-2 border-[#DFD5C0] max-w-md w-full p-5 space-y-3.5 pop-in max-h-[90vh] overflow-y-auto">
+  <!-- ==================== モーダル6：作品カード詳細 ==================== -->
+  <div id="cardDetailModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl border-2 border-[#D6CBB7] max-w-md w-full p-5 space-y-3 pop-in max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span id="detailGenreBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EAF5EA] text-[#2B593B]">🎨 工作・絵</span>
+          <span id="detailGenreBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#EAF5EA] text-[#2B593B]">🎨 工作・絵</span>
           <h2 id="detailTitle" class="text-lg font-black text-[#233D32] mt-1">タイトル</h2>
-          <div id="detailDate" class="text-[11px] font-bold text-[#7A6F62]">2026年12月6日</div>
+          <div id="detailDate" class="text-[11px] font-bold text-[#7A6F62]"></div>
         </div>
         <button type="button" id="closeDetailModalBtn" class="text-sm font-bold text-[#7A6F62] px-2 py-1">✕</button>
       </div>
 
-      <img id="detailPhoto" alt="作品写真" class="hidden w-full max-h-72 object-cover rounded-2xl border border-[#DFD5C0]" />
+      <img id="detailPhoto" alt="作品写真" class="hidden w-full max-h-64 object-cover rounded-2xl border border-[#D6CBB7]" />
 
-      <div id="detailField1Box" class="hidden bg-[#FAF7F0] p-3 rounded-2xl border border-[#EFE7D6] space-y-1">
-        <div id="detailField1Label" class="text-[11px] font-black text-[#8B6B4A]">つかった材料・どうぐ</div>
+      <div id="detailField1Box" class="hidden bg-[#FAF7F0] p-3 rounded-2xl border border-[#EFE7D6] space-y-0.5">
+        <div id="detailField1Label" class="text-[11px] font-black text-[#8B6B4A]"></div>
         <p id="detailField1Text" class="text-xs text-[#2B2927] whitespace-pre-wrap leading-relaxed"></p>
       </div>
 
-      <div id="detailField2Box" class="hidden bg-[#FAF7F0] p-3 rounded-2xl border border-[#EFE7D6] space-y-1">
-        <div id="detailField2Label" class="text-[11px] font-black text-[#8B6B4A]">くふうしたところ・ポイント</div>
+      <div id="detailField2Box" class="hidden bg-[#FAF7F0] p-3 rounded-2xl border border-[#EFE7D6] space-y-0.5">
+        <div id="detailField2Label" class="text-[11px] font-black text-[#8B6B4A]"></div>
         <p id="detailField2Text" class="text-xs text-[#2B2927] whitespace-pre-wrap leading-relaxed"></p>
       </div>
 
       <div id="detailTagsRow" class="hidden flex flex-wrap gap-1"></div>
 
-      <!-- 飾る部屋の切り替え -->
       <div class="pt-2 border-t border-dashed border-[#E8DEC8] space-y-1.5">
         <div class="text-xs font-bold text-[#5C5349]">🏰 飾っているへや（タップで切り替え）</div>
         <div id="detailRoomsToggleList" class="flex flex-wrap gap-1.5"></div>
@@ -612,21 +445,21 @@
     </div>
   </div>
 
-  <!-- トースト通知 -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#233D32] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg border border-[#8FD19E] whitespace-nowrap"></div>
+  <!-- トースト -->
+  <div id="toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-[#233D32] text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg border border-[#8FD19E] whitespace-nowrap"></div>
 
   <script>
     const AVATARS = ['🧭', '🧑‍🎨', '🔬', '🛠️', '👑', '🦊', '🐱', '🐸', '🦖', '🚀'];
 
     const ROOM_THEMES = [
-      { id: 'museum', label: '美術館', emoji: '🖼️', cssClass: 'theme-museum' },
-      { id: 'history', label: '博物館', emoji: '🏛️', cssClass: 'theme-history' },
-      { id: 'lab', label: '研究室', emoji: '🔬', cssClass: 'theme-lab' },
-      { id: 'workshop', label: '工房', emoji: '🛠️', cssClass: 'theme-workshop' },
-      { id: 'treasure', label: '宝箱', emoji: '💎', cssClass: 'theme-treasure' },
-      { id: 'gameroom', label: 'ゲーム部屋', emoji: '🎮', cssClass: 'theme-gameroom' },
-      { id: 'aquarium', label: '水族館', emoji: '🐠', cssClass: 'theme-aquarium' },
-      { id: 'zoo', label: '動物園', emoji: '🦁', cssClass: 'theme-zoo' }
+      { id: 'museum', label: '美術館', emoji: '🖼️', wall: '#F8F2E4', floor: '#C9965B', accent: '#B6894A' },
+      { id: 'history', label: '博物館', emoji: '🏛️', wall: '#EFE7D6', floor: '#8C6A4A', accent: '#6E5136' },
+      { id: 'lab', label: '研究室', emoji: '🔬', wall: '#E7F2F8', floor: '#4B799E', accent: '#2E587A' },
+      { id: 'workshop', label: '工房', emoji: '🛠️', wall: '#F8E8D2', floor: '#A66A38', accent: '#7D4C23' },
+      { id: 'treasure', label: '宝箱', emoji: '💎', wall: '#FFF3D1', floor: '#B87A14', accent: '#8C5A08' },
+      { id: 'gameroom', label: 'ゲーム部屋', emoji: '🎮', wall: '#28243E', floor: '#58449C', accent: '#8A6DF1' },
+      { id: 'aquarium', label: '水族館', emoji: '🐠', wall: '#DDF2F8', floor: '#257D99', accent: '#16586E' },
+      { id: 'zoo', label: '動物園', emoji: '🦁', wall: '#E6F4DF', floor: '#4D873B', accent: '#336125' }
     ];
 
     const DECOR_ICONS = ['🏆', '🪴', '📚', '🔭', '🧸', '🐠', '🦕', '🎲', '💡', '🎨', '🧪', '💎'];
@@ -636,55 +469,76 @@
         id: 'craft',
         label: '工作・絵・立体',
         emoji: '🎨',
-        f1Label: '④ つかった材料・どうぐ',
+        f1Label: 'つかった材料・どうぐ',
         f1Placeholder: '例：だんぼーる、ペットボトル、えのぐ',
-        f2Label: '⑤ くふうしたところ・お気に入りポイント',
+        f2Label: 'くふうしたところ・お気に入りポイント',
         f2Placeholder: '例：いろの ぬりかたや、うごく しくみを くふうしたよ！'
       },
       {
         id: 'play',
         label: '考えた遊び・ルール',
         emoji: '🎲',
-        f1Label: '④ ひつようなもの・あそぶ人数',
-        f1Placeholder: '例：トランプ1セット、2〜4人であそべる',
-        f2Label: '⑤ あそびかた・オリジナルルール',
-        f2Placeholder: '例：じゅんばんに カードを だして、同じ数字がでたら…'
+        f1Label: 'ひつようなもの・あそぶ人数',
+        f1Placeholder: '例：カード1セット、2〜4人であそべる',
+        f2Label: 'あそびかた・オリジナルルール',
+        f2Placeholder: '例：じゅんばんに カードを だして…'
       },
       {
         id: 'research',
         label: '研究・いきもの・観察',
         emoji: '🔍',
-        f1Label: '④ しらべた場所・かんさつしたもの',
-        f1Placeholder: '例：ベランダの水そうのメダカ、公園のダンゴムシ',
-        f2Label: '⑤ わかったこと・大はっけん！',
-        f2Placeholder: '例：あたたかい日のほうが よくエサをたべることが わかった！'
+        f1Label: 'しらべた場所・かんさつしたもの',
+        f1Placeholder: '例：ベランダの水そう、公園の虫',
+        f2Label: 'わかったこと・大はっけん！',
+        f2Placeholder: '例：あたたかい日のほうが よく動いた！'
       },
       {
         id: 'idea',
         label: 'ひらめき・おはなし',
         emoji: '💡',
-        f1Label: '④ どんなテーマ・ジャンル？',
-        f1Placeholder: '例：未来のどうぐ、ぼうけんストーリー、ひみつ基地計画',
-        f2Label: '⑤ アイデアメモ・ないよう',
-        f2Placeholder: '例：こんな機械があったら べんりだなと思いついた！'
+        f1Label: 'テーマ・ジャンル',
+        f1Placeholder: '例：未来のどうぐ、ぼうけんストーリー',
+        f2Label: 'アイデアメモ・ないよう',
+        f2Placeholder: '例：こんなものがあったら 面白いな！'
       }
     ];
 
-    const STORAGE_KEY = 'myworld_portfolio_v1';
+    const STORAGE_KEY = 'myworld_base_v1';
 
     let state = {
       initialized: false,
+      soundEnabled: true,
+      layoutMode: 'standard', // 'standard' | 'custom'
       profile: {
         avatar: '🧭',
         ownerName: 'ぼうけんか',
         ownerTitle: '館長',
-        worldName: 'わたしのマイワールド'
+        worldName: 'わたしのひみつ基地'
       },
       rooms: [],
       cards: [],
-      activeRoomId: null,
-      roomLayoutMode: 'standard' // 'standard' | 'custom'
+      activeRoomId: null
     };
+
+    // キャンバス横スクロール状態
+    const canvas = document.getElementById('worldCanvas');
+    const ctx = canvas.getContext('2d');
+    const FLOOR_Y = 252;
+    const WORLD_WIDTH = 1280;
+
+    let player = {
+      x: 160,
+      vx: 0,
+      facing: 1, // 1: 右, -1: 左
+      walkPhase: 0,
+      cameraX: 0,
+      targetX: null
+    };
+
+    let keysPressed = { left: false, right: false };
+    let holdMoveDir = 0; // -1 | 0 | 1
+    let interactables = []; // { x, w, type: 'desk'|'shelf'|'door'|'exhibit', label, data }
+    let bgImageObj = null;
 
     let selectedCreateGenre = GENRES[0].id;
     let createPhotoDataUrl = null;
@@ -698,6 +552,35 @@
     let activeDetailCardId = null;
     let archiveGenreFilter = 'ALL';
 
+    /* ==================== 効果音（Web Audio API） ==================== */
+    let audioCtx = null;
+    function playTone(freq, duration = 0.08, type = 'triangle', vol = 0.08) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playStepSound() {
+      playTone(player.facing > 0 ? 190 : 215, 0.045, 'sine', 0.045);
+    }
+    function playInteractSound() {
+      playTone(523.25, 0.08, 'triangle', 0.08);
+      setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.08), 70);
+    }
+
+    /* ==================== ストレージ ==================== */
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -710,20 +593,33 @@
       }
 
       if (!Array.isArray(state.rooms) || state.rooms.length === 0) {
-        const defaultRoomId = 'room_' + Date.now();
+        const r1 = 'room_' + Date.now() + '_1';
+        const r2 = 'room_' + Date.now() + '_2';
         state.rooms = [
           {
-            id: defaultRoomId,
-            name: 'はじめての展示室',
-            desc: 'お気に入りの作品や発明を飾ろう！',
-            themeId: 'museum',
-            decors: ['🏆', '🪴'],
+            id: r1,
+            name: 'エントランス＆展示室',
+            floor: '1F',
+            desc: 'きろくデスクや本棚がある基地のメインルーム！',
+            themeId: 'workshop',
+            decors: ['🏆', '🪴', '💡'],
+            bgImage: null,
+            itemOrder: [],
+            featuredCardId: null
+          },
+          {
+            id: r2,
+            name: 'ひみつの研究室',
+            floor: '2F',
+            desc: '実験や生き物の観察・ひらめきを飾る部屋！',
+            themeId: 'lab',
+            decors: ['🔬', '🔭', '🧪'],
             bgImage: null,
             itemOrder: [],
             featuredCardId: null
           }
         ];
-        state.activeRoomId = defaultRoomId;
+        state.activeRoomId = r1;
       }
 
       if (!state.activeRoomId || !state.rooms.some((r) => r.id === state.activeRoomId)) {
@@ -740,11 +636,11 @@
     }
 
     function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.remove('hidden');
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toast.classList.add('hidden'), 2300);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2200);
     }
 
     function escapeHTML(str) {
@@ -763,7 +659,28 @@
       return ROOM_THEMES.find((t) => t.id === id) || ROOM_THEMES[0];
     }
 
-    function resizeImageFile(file, maxSide, callback) {
+    function getCurrentRoom() {
+      return state.rooms.find((r) => r.id === state.activeRoomId) || state.rooms[0];
+    }
+
+    function getCardsInRoom(room) {
+      const list = state.cards.filter((c) => Array.isArray(c.roomIds) && c.roomIds.includes(room.id));
+      let ordered = list;
+      if (Array.isArray(room.itemOrder) && room.itemOrder.length > 0) {
+        const orderMap = new Map(room.itemOrder.map((id, idx) => [id, idx]));
+        ordered = [...list].sort((a, b) => (orderMap.get(a.id) ?? 9999) - (orderMap.get(b.id) ?? 9999));
+      }
+      if (state.layoutMode === 'custom' && room.featuredCardId) {
+        const idx = ordered.findIndex((c) => c.id === room.featuredCardId);
+        if (idx > 0) {
+          const [feat] = ordered.splice(idx, 1);
+          ordered.unshift(feat);
+        }
+      }
+      return ordered;
+    }
+
+    function resizeImageFile(file, maxSide, cb) {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
@@ -779,441 +696,453 @@
               height = maxSide;
             }
           }
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-          callback(canvas.toDataURL('image/jpeg', 0.78));
+          const c = document.createElement('canvas');
+          c.width = width;
+          c.height = height;
+          c.getContext('2d').drawImage(img, 0, 0, width, height);
+          cb(c.toDataURL('image/jpeg', 0.78));
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    /* ==================== ヘッダー＆ナビゲーション ==================== */
-    function renderHeader() {
+    /* ==================== UI描画 ==================== */
+    function renderTopAndRooms() {
       document.getElementById('headerAvatar').textContent = state.profile.avatar;
       document.getElementById('headerWorldName').textContent = state.profile.worldName;
       document.getElementById('headerOwnerLabel').textContent = `${state.profile.ownerTitle}：${state.profile.ownerName}`;
-      document.getElementById('headerTotalCount').textContent = `${state.cards.length} こ`;
-    }
+      document.getElementById('headerCardCount').textContent = `${state.cards.length} こ`;
+      document.getElementById('toggleSoundBtn').textContent = state.soundEnabled ? '🔊' : '🔇';
 
-    function switchMainView(viewName) {
-      const views = {
-        world: document.getElementById('viewWorld'),
-        create: document.getElementById('viewCreate'),
-        archive: document.getElementById('viewArchive')
-      };
-      const btns = {
-        world: document.getElementById('navWorldBtn'),
-        create: document.getElementById('navCreateBtn'),
-        archive: document.getElementById('navArchiveBtn')
-      };
-
-      Object.keys(views).forEach((k) => {
-        const active = k === viewName;
-        views[k].classList.toggle('hidden', !active);
-        btns[k].className = active
-          ? 'flex flex-col sm:flex-row items-center justify-center gap-1 py-2 rounded-xl font-black text-xs bg-[#EAF5EA] text-[#233D32] border-2 border-[#3E7B53]'
-          : 'flex flex-col sm:flex-row items-center justify-center gap-1 py-2 rounded-xl font-bold text-xs bg-[#FAF7F0] text-[#6D6256] border-2 border-transparent';
-      });
-
-      if (viewName === 'world') renderWorldView();
-      if (viewName === 'create') renderCreateView();
-      if (viewName === 'archive') renderArchiveView();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    /* ==================== 1. マイワールド（部屋表示） ==================== */
-    function getCardsInRoom(room) {
-      const inRoom = state.cards.filter((c) => Array.isArray(c.roomIds) && c.roomIds.includes(room.id));
-      if (!Array.isArray(room.itemOrder) || room.itemOrder.length === 0) {
-        return inRoom;
-      }
-      const orderMap = new Map(room.itemOrder.map((id, idx) => [id, idx]));
-      return [...inRoom].sort((a, b) => {
-        const ia = orderMap.has(a.id) ? orderMap.get(a.id) : 9999;
-        const ib = orderMap.has(b.id) ? orderMap.get(b.id) : 9999;
-        return ia - ib;
-      });
-    }
-
-    function renderWorldView() {
       const tabsBar = document.getElementById('roomTabsBar');
       tabsBar.innerHTML = '';
-
-      state.rooms.forEach((room) => {
-        const theme = getThemeInfo(room.themeId);
-        const active = room.id === state.activeRoomId;
+      state.rooms.forEach((r) => {
+        const theme = getThemeInfo(r.themeId);
+        const active = r.id === state.activeRoomId;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `shrink-0 px-3 py-2 rounded-xl text-xs font-black border-2 transition flex items-center gap-1.5 ${
+        btn.className = `shrink-0 px-3 py-1.5 rounded-xl text-xs font-black border-2 transition flex items-center gap-1 ${
           active
-            ? 'bg-[#233D32] text-white border-[#233D32] shadow-[0_3px_0_#14241D]'
-            : 'bg-white text-[#5C5349] border-[#DFD5C0]'
+            ? 'bg-[#233D32] text-white border-[#233D32] shadow-[0_2px_0_#13221B]'
+            : 'bg-white text-[#5C5349] border-[#D6CBB7]'
         }`;
-        btn.innerHTML = `<span>${theme.emoji}</span><span>${escapeHTML(room.name)}</span>`;
-        btn.addEventListener('click', () => {
-          state.activeRoomId = room.id;
-          saveState();
-          renderWorldView();
-        });
+        btn.textContent = `${r.floor ? r.floor + '・' : ''}${theme.emoji} ${r.name}`;
+        btn.addEventListener('click', () => enterRoom(r.id));
         tabsBar.appendChild(btn);
       });
 
-      const currentRoom = state.rooms.find((r) => r.id === state.activeRoomId) || state.rooms[0];
-      const theme = getThemeInfo(currentRoom.themeId);
-      const stage = document.getElementById('roomStage');
+      const room = getCurrentRoom();
+      const theme = getThemeInfo(room.themeId);
+      const cardsInRoom = getCardsInRoom(room);
 
-      ROOM_THEMES.forEach((t) => stage.classList.remove(t.cssClass));
-      stage.classList.add(theme.cssClass);
-
-      const bgLayer = document.getElementById('roomCustomBgLayer');
-      if (currentRoom.bgImage) {
-        bgLayer.style.backgroundImage = `url(${currentRoom.bgImage})`;
-        bgLayer.classList.remove('hidden');
-      } else {
-        bgLayer.classList.add('hidden');
-      }
-
-      const cardsInRoom = getCardsInRoom(currentRoom);
-
+      document.getElementById('roomFloorBadge').textContent = room.floor || '1F';
       document.getElementById('roomThemeBadge').textContent = `${theme.emoji} ${theme.label}`;
-      document.getElementById('roomItemCountBadge').textContent = `てんじ：${cardsInRoom.length} こ`;
-      document.getElementById('roomTitleText').textContent = currentRoom.name;
-      document.getElementById('roomDescText').textContent = currentRoom.desc || 'お気に入りの作品や発明を飾ろう！';
+      document.getElementById('roomTitleText').textContent = room.name;
+      document.getElementById('roomDescText').textContent = room.desc || '歩いて家具や展示物に近づいて「しらべる」を押そう！';
+      document.getElementById('roomShelfCount').textContent = `${cardsInRoom.length} こ`;
 
-      const decorBar = document.getElementById('roomDecorBar');
-      if (Array.isArray(currentRoom.decors) && currentRoom.decors.length > 0) {
-        decorBar.classList.remove('hidden');
-        decorBar.innerHTML = currentRoom.decors.map((d) => `<span>${d}</span>`).join('');
+      // 背景画像ロード
+      if (room.bgImage) {
+        const img = new Image();
+        img.onload = () => { bgImageObj = img; };
+        img.src = room.bgImage;
       } else {
-        decorBar.classList.add('hidden');
+        bgImageObj = null;
       }
 
-      document.getElementById('roomGuideAvatar').textContent = state.profile.avatar;
-      const speechEl = document.getElementById('roomGuideSpeech');
+      // レイアウトボタン
+      const isCustom = state.layoutMode === 'custom';
+      document.getElementById('layoutStandardBtn').className = !isCustom
+        ? 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-white text-[#233D32] shadow-2xs'
+        : 'px-2 py-0.5 rounded-md text-[11px] font-bold text-[#6D6256]';
+      document.getElementById('layoutCustomBtn').className = isCustom
+        ? 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#E59A3C] text-white shadow-2xs'
+        : 'px-2 py-0.5 rounded-md text-[11px] font-bold text-[#6D6256]';
+
+      // 下部ショートカット棚
+      const shelfList = document.getElementById('roomShelfList');
+      shelfList.innerHTML = '';
       if (cardsInRoom.length === 0) {
-        speechEl.textContent = `「${currentRoom.name}」へようこそ！右のボタンから きろくした作品を 飾ってみよう！`;
+        shelfList.innerHTML = '<div class="text-xs text-[#7A6F62] py-2 px-1">まだ飾られていないよ。「🖼️ 飾るカード」か「きろくデスク」から飾ってみよう！</div>';
       } else {
-        speechEl.textContent = `${state.profile.ownerName}${state.profile.ownerTitle}の「${currentRoom.name}」には ${cardsInRoom.length}この 宝物が 展示されているよ！タップでくわしく見れるよ。`;
-      }
-
-      // 展示モードボタン見た目
-      const isCustom = state.roomLayoutMode === 'custom';
-      document.getElementById('modeStandardBtn').className = !isCustom
-        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-[#233D32] shadow-sm transition'
-        : 'px-2.5 py-1 rounded-lg text-xs font-bold text-[#6D6256] transition';
-      document.getElementById('modeCustomLayoutBtn').className = isCustom
-        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-[#E59A3C] text-white shadow-sm transition'
-        : 'px-2.5 py-1 rounded-lg text-xs font-bold text-[#6D6256] transition';
-
-      const grid = document.getElementById('roomItemsGrid');
-      const emptyEl = document.getElementById('roomEmptyState');
-      grid.innerHTML = '';
-
-      if (cardsInRoom.length === 0) {
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-      emptyEl.classList.add('hidden');
-
-      // こだわり展示モード時はイチオシ作品を先頭に大きく配置
-      let orderedCards = [...cardsInRoom];
-      if (isCustom && currentRoom.featuredCardId) {
-        const featIdx = orderedCards.findIndex((c) => c.id === currentRoom.featuredCardId);
-        if (featIdx > 0) {
-          const [feat] = orderedCards.splice(featIdx, 1);
-          orderedCards.unshift(feat);
-        }
-      }
-
-      orderedCards.forEach((card, idx) => {
-        const genre = getGenreInfo(card.genreId);
-        const isFeatured = isCustom && currentRoom.featuredCardId === card.id;
-
-        const elCard = document.createElement('article');
-        elCard.className = `bg-white/95 backdrop-blur-sm rounded-2xl border-2 p-3 text-[#2B2927] shadow-[0_4px_0_rgba(0,0,0,0.08)] flex flex-col justify-between gap-2 pop-in ${
-          isFeatured ? 'sm:col-span-2 border-[#E59A3C] ring-2 ring-[#F6D399]' : 'border-[#DFD5C0]'
-        }`;
-
-        const photoHtml = card.photo
-          ? `<img src="${card.photo}" alt="${escapeHTML(card.title)}" class="w-full ${isFeatured ? 'max-h-64' : 'h-36'} object-cover rounded-xl border border-[#E5DEC9] cursor-pointer" data-open-detail="${card.id}" />`
-          : `<div class="w-full ${isFeatured ? 'h-32' : 'h-24'} rounded-xl bg-[#FAF6EE] border border-dashed border-[#DFD5C0] flex flex-col items-center justify-center cursor-pointer" data-open-detail="${card.id}">
-               <span class="text-3xl">${genre.emoji}</span>
-               <span class="text-[10px] font-bold text-[#8A7F72] mt-1">${genre.label}</span>
-             </div>`;
-
-        const customControlsHtml = isCustom
-          ? `<div class="flex items-center justify-between gap-1 pt-2 border-t border-dashed border-[#E8DEC8]">
-               <button type="button" data-feature-id="${card.id}" class="text-[11px] font-bold px-2 py-1 rounded-lg ${
-                 isFeatured ? 'bg-[#FFF5E6] text-[#B86B14] border border-[#F3C98B]' : 'bg-[#F5F1E8] text-[#5C5349]'
-               }">
-                 ${isFeatured ? '👑 イチオシ展示中' : '👑 イチオシにする'}
-               </button>
-               <div class="flex items-center gap-1">
-                 <button type="button" data-move-up="${idx}" class="px-2 py-1 rounded-lg bg-[#F5F1E8] text-xs font-bold">↑</button>
-                 <button type="button" data-move-down="${idx}" class="px-2 py-1 rounded-lg bg-[#F5F1E8] text-xs font-bold">↓</button>
-               </div>
-             </div>`
-          : '';
-
-        elCard.innerHTML = `
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF5EA] text-[#2B593B]">${genre.emoji} ${genre.label}</span>
-              <span class="text-[10px] font-bold text-[#8A7F72]">${escapeHTML(card.date)}</span>
+        cardsInRoom.forEach((card, idx) => {
+          const genre = getGenreInfo(card.genreId);
+          const isFeat = isCustom && room.featuredCardId === card.id;
+          const box = document.createElement('div');
+          box.className = `shrink-0 w-40 rounded-2xl border-2 p-2 bg-[#FAF7F0] flex flex-col justify-between gap-1.5 ${
+            isFeat ? 'border-[#E59A3C] bg-[#FFF8EB]' : 'border-[#DFD5C0]'
+          }`;
+          box.innerHTML = `
+            <div class="cursor-pointer" data-detail="${card.id}">
+              <div class="text-[10px] font-bold text-[#3E7B53]">${isFeat ? '👑 イチオシ・' : ''}${genre.emoji} ${escapeHTML(card.title)}</div>
+              ${card.photo ? `<img src="${card.photo}" alt="" class="w-full h-20 object-cover rounded-lg mt-1 border border-[#DFD5C0]" />` : `<div class="h-20 rounded-lg mt-1 bg-white border border-dashed border-[#DFD5C0] flex items-center justify-center text-2xl">${genre.emoji}</div>`}
             </div>
-            ${photoHtml}
-            <div class="cursor-pointer" data-open-detail="${card.id}">
-              <h3 class="font-black text-sm text-[#233D32] leading-snug">${escapeHTML(card.title)}</h3>
-              ${card.field2 ? `<p class="text-xs text-[#6D6256] line-clamp-2 mt-0.5">${escapeHTML(card.field2)}</p>` : ''}
-            </div>
-          </div>
-          ${customControlsHtml}
-        `;
-
-        elCard.querySelectorAll('[data-open-detail]').forEach((node) => {
-          node.addEventListener('click', () => openCardDetailModal(card.id));
-        });
-
-        if (isCustom) {
-          elCard.querySelector('[data-feature-id]').addEventListener('click', () => {
-            currentRoom.featuredCardId = currentRoom.featuredCardId === card.id ? null : card.id;
-            saveState();
-            renderWorldView();
-          });
-          elCard.querySelector('[data-move-up]').addEventListener('click', () => {
-            if (idx === 0) return;
-            const ids = orderedCards.map((c) => c.id);
-            [ids[idx - 1], ids[idx]] = [ids[idx], ids[idx - 1]];
-            currentRoom.itemOrder = ids;
-            saveState();
-            renderWorldView();
-          });
-          elCard.querySelector('[data-move-down]').addEventListener('click', () => {
-            if (idx >= orderedCards.length - 1) return;
-            const ids = orderedCards.map((c) => c.id);
-            [ids[idx + 1], ids[idx]] = [ids[idx], ids[idx + 1]];
-            currentRoom.itemOrder = ids;
-            saveState();
-            renderWorldView();
-          });
-        }
-
-        grid.appendChild(elCard);
-      });
-    }
-
-    /* ==================== 2. きろくする画面 ==================== */
-    function renderCreateView() {
-      const genreGrid = document.getElementById('createGenreGrid');
-      genreGrid.innerHTML = '';
-
-      GENRES.forEach((g) => {
-        const active = g.id === selectedCreateGenre;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `flex items-center gap-2 p-2.5 rounded-xl border-2 text-left text-xs font-bold transition ${
-          active
-            ? 'bg-[#EAF5EA] border-[#3E7B53] text-[#233D32]'
-            : 'bg-[#FAF7F0] border-[#DFD5C0] text-[#5C5349]'
-        }`;
-        btn.innerHTML = `<span class="text-lg leading-none">${g.emoji}</span><span>${g.label}</span>`;
-        btn.addEventListener('click', () => {
-          selectedCreateGenre = g.id;
-          renderCreateView();
-        });
-        genreGrid.appendChild(btn);
-      });
-
-      const currentGenre = getGenreInfo(selectedCreateGenre);
-      document.getElementById('dynamicField1Label').textContent = currentGenre.f1Label;
-      document.getElementById('dynamicField1Input').placeholder = currentGenre.f1Placeholder;
-      document.getElementById('dynamicField2Label').textContent = currentGenre.f2Label;
-      document.getElementById('dynamicField2Input').placeholder = currentGenre.f2Placeholder;
-
-      const dateInput = document.getElementById('cardDateInput');
-      if (!dateInput.value) {
-        dateInput.value = new Date().toISOString().slice(0, 10);
-      }
-
-      const roomBoxes = document.getElementById('createRoomCheckboxes');
-      roomBoxes.innerHTML = '';
-      state.rooms.forEach((room) => {
-        const theme = getThemeInfo(room.themeId);
-        const checked = createSelectedRooms.has(room.id);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${
-          checked
-            ? 'bg-[#3E7B53] text-white border-[#3E7B53]'
-            : 'bg-[#FAF7F0] text-[#5C5349] border-[#DFD5C0]'
-        }`;
-        btn.textContent = `${checked ? '✓ ' : ''}${theme.emoji} ${room.name}`;
-        btn.addEventListener('click', () => {
-          if (createSelectedRooms.has(room.id)) {
-            createSelectedRooms.delete(room.id);
-          } else {
-            createSelectedRooms.add(room.id);
+            ${isCustom ? `
+              <div class="flex items-center justify-between gap-1 pt-1 border-t border-[#E6DEC8]">
+                <button type="button" data-feat="${card.id}" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-[#D6CBB7]">${isFeat ? '👑解除' : '👑推'}</button>
+                <div class="flex gap-0.5">
+                  <button type="button" data-left="${idx}" class="px-1.5 py-0.5 rounded bg-white border border-[#D6CBB7] text-[10px] font-bold">←</button>
+                  <button type="button" data-right="${idx}" class="px-1.5 py-0.5 rounded bg-white border border-[#D6CBB7] text-[10px] font-bold">→</button>
+                </div>
+              </div>
+            ` : ''}
+          `;
+          box.querySelector('[data-detail]').addEventListener('click', () => openCardDetailModal(card.id));
+          if (isCustom) {
+            box.querySelector('[data-feat]').addEventListener('click', () => {
+              room.featuredCardId = room.featuredCardId === card.id ? null : card.id;
+              saveState();
+              renderTopAndRooms();
+            });
+            box.querySelector('[data-left]').addEventListener('click', () => {
+              if (idx === 0) return;
+              const ids = cardsInRoom.map((c) => c.id);
+              [ids[idx - 1], ids[idx]] = [ids[idx], ids[idx - 1]];
+              room.itemOrder = ids;
+              saveState();
+              renderTopAndRooms();
+            });
+            box.querySelector('[data-right]').addEventListener('click', () => {
+              if (idx >= cardsInRoom.length - 1) return;
+              const ids = cardsInRoom.map((c) => c.id);
+              [ids[idx + 1], ids[idx]] = [ids[idx], ids[idx + 1]];
+              room.itemOrder = ids;
+              saveState();
+              renderTopAndRooms();
+            });
           }
-          renderCreateView();
+          shelfList.appendChild(box);
         });
-        roomBoxes.appendChild(btn);
-      });
+      }
+
+      rebuildInteractables();
     }
 
-    /* ==================== 3. きろく一覧（アーカイブ）画面 ==================== */
-    function renderArchiveView() {
-      const genreBar = document.getElementById('archiveGenreFilterBar');
-      genreBar.innerHTML = '';
+    function enterRoom(roomId, spawnX = 150) {
+      state.activeRoomId = roomId;
+      player.x = spawnX;
+      player.targetX = null;
+      saveState();
+      renderTopAndRooms();
+      playInteractSound();
+    }
 
-      const allBtn = document.createElement('button');
-      allBtn.type = 'button';
-      allBtn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border-2 ${
-        archiveGenreFilter === 'ALL'
-          ? 'bg-[#3E7B53] text-white border-[#3E7B53]'
-          : 'bg-[#FAF7F0] text-[#5C5349] border-[#DFD5C0]'
-      }`;
-      allBtn.textContent = 'すべて';
-      allBtn.addEventListener('click', () => {
-        archiveGenreFilter = 'ALL';
-        renderArchiveView();
-      });
-      genreBar.appendChild(allBtn);
+    /* ==================== 横スクロール秘密基地 描画＆物理 ==================== */
+    function rebuildInteractables() {
+      const room = getCurrentRoom();
+      const cardsInRoom = getCardsInRoom(room);
+      const list = [];
 
-      GENRES.forEach((g) => {
-        const active = archiveGenreFilter === g.id;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border-2 ${
-          active
-            ? 'bg-[#3E7B53] text-white border-[#3E7B53]'
-            : 'bg-[#FAF7F0] text-[#5C5349] border-[#DFD5C0]'
-        }`;
-        btn.textContent = `${g.emoji} ${g.label}`;
-        btn.addEventListener('click', () => {
-          archiveGenreFilter = g.id;
-          renderArchiveView();
+      // 1. きろくデスク（カード作成）
+      list.push({ x: 110, w: 72, type: 'desk', label: '✏️ きろくデスク', data: null });
+
+      // 2. アーカイブ本棚（全きろく一覧）
+      list.push({ x: 230, w: 72, type: 'shelf', label: '🗂️ きろく本棚', data: null });
+
+      // 3. 部屋に飾られた作品（展示台・額縁）
+      let cursorX = 365;
+      cardsInRoom.forEach((card) => {
+        const isFeat = state.layoutMode === 'custom' && room.featuredCardId === card.id;
+        list.push({
+          x: cursorX,
+          w: isFeat ? 94 : 74,
+          type: 'exhibit',
+          label: `${isFeat ? '👑 ' : ''}${card.title}`,
+          data: card,
+          featured: isFeat
         });
-        genreBar.appendChild(btn);
+        cursorX += isFeat ? 124 : 104;
       });
 
-      const monthSelect = document.getElementById('archiveMonthSelect');
-      const prevMonth = monthSelect.value || 'ALL';
-      const ymSet = new Set(state.cards.map((c) => (c.date || '').slice(0, 7)).filter(Boolean));
-      const sortedYm = Array.from(ymSet).sort((a, b) => b.localeCompare(a));
-      monthSelect.innerHTML = '<option value="ALL">すべての ねん・つき</option>';
-      sortedYm.forEach((ym) => {
-        const [y, m] = ym.split('-');
-        const opt = document.createElement('option');
-        opt.value = ym;
-        opt.textContent = `${y}年 ${Number(m)}月`;
-        monthSelect.appendChild(opt);
-      });
-      monthSelect.value = sortedYm.includes(prevMonth) ? prevMonth : 'ALL';
+      // 4. となりの部屋へのドア（他の部屋がある場合）
+      const otherRooms = state.rooms.filter((r) => r.id !== room.id);
+      if (otherRooms.length > 0) {
+        const nextRoom = otherRooms[0];
+        list.push({
+          x: Math.max(cursorX + 40, 620),
+          w: 76,
+          type: 'door',
+          label: `🚪 ${nextRoom.name}へ`,
+          data: nextRoom
+        });
+      }
 
-      const query = document.getElementById('archiveSearchInput').value.trim().toLowerCase();
-      const statusFilter = document.getElementById('archiveDisplayStatusSelect').value;
-      const monthFilter = monthSelect.value;
+      interactables = list;
+    }
 
-      const filtered = state.cards.filter((card) => {
-        if (archiveGenreFilter !== 'ALL' && card.genreId !== archiveGenreFilter) return false;
-        if (monthFilter !== 'ALL' && !(card.date || '').startsWith(monthFilter)) return false;
-        const displayedCount = Array.isArray(card.roomIds) ? card.roomIds.length : 0;
-        if (statusFilter === 'DISPLAYED' && displayedCount === 0) return false;
-        if (statusFilter === 'UNASSIGNED' && displayedCount > 0) return false;
-        if (query) {
-          const hay = `${card.title} ${card.field1} ${card.field2} ${card.tags}`.toLowerCase();
-          if (!hay.includes(query)) return false;
+    function getNearestInteractable() {
+      let best = null;
+      let bestDist = 68;
+      for (const item of interactables) {
+        const center = item.x + item.w / 2;
+        const d = Math.abs(player.x - center);
+        if (d < bestDist) {
+          bestDist = d;
+          best = item;
         }
-        return true;
-      });
+      }
+      return best;
+    }
 
-      const grid = document.getElementById('archiveCardsGrid');
-      const emptyEl = document.getElementById('archiveEmptyState');
-      grid.innerHTML = '';
-
-      if (filtered.length === 0) {
-        emptyEl.classList.remove('hidden');
+    function triggerInteract() {
+      const target = getNearestInteractable();
+      if (!target) {
+        showToast('家具や展示物・ドアに近づいてみよう！');
         return;
       }
-      emptyEl.classList.add('hidden');
-
-      filtered.forEach((card) => {
-        const genre = getGenreInfo(card.genreId);
-        const roomNames = (card.roomIds || [])
-          .map((rid) => state.rooms.find((r) => r.id === rid))
-          .filter(Boolean)
-          .map((r) => r.name);
-
-        const statusBadge = roomNames.length > 0
-          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFF5E6] text-[#B86B14] border border-[#F3C98B]">🏰 ${escapeHTML(roomNames.join('・'))}</span>`
-          : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F2ECE1] text-[#7A6F62]">📦 保管のみ</span>`;
-
-        const elCard = document.createElement('article');
-        elCard.className = 'bg-white rounded-2xl border-2 border-[#DFD5C0] p-3 space-y-2 shadow-[0_3px_0_rgba(120,98,74,0.08)] cursor-pointer pop-in';
-        elCard.innerHTML = `
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF5EA] text-[#2B593B]">${genre.emoji} ${genre.label}</span>
-            <span class="text-[10px] font-bold text-[#8A7F72]">${escapeHTML(card.date)}</span>
-          </div>
-          ${card.photo ? `<img src="${card.photo}" alt="${escapeHTML(card.title)}" class="w-full h-32 object-cover rounded-xl border border-[#E5DEC9]" />` : ''}
-          <h3 class="font-black text-sm text-[#233D32] leading-snug">${escapeHTML(card.title)}</h3>
-          ${card.field2 ? `<p class="text-xs text-[#6D6256] line-clamp-2">${escapeHTML(card.field2)}</p>` : ''}
-          <div class="pt-1 flex flex-wrap gap-1">${statusBadge}</div>
-        `;
-        elCard.addEventListener('click', () => openCardDetailModal(card.id));
-        grid.appendChild(elCard);
-      });
+      playInteractSound();
+      if (target.type === 'desk') {
+        openCreateCardModal();
+      } else if (target.type === 'shelf') {
+        openArchiveModal();
+      } else if (target.type === 'door') {
+        enterRoom(target.data.id, 150);
+        showToast(`「${target.data.name}」に移動したよ！`);
+      } else if (target.type === 'exhibit') {
+        openCardDetailModal(target.data.id);
+      }
     }
 
-    /* ==================== モーダル：プロフィール設定 ==================== */
-    function openProfileModal(isFirstSetup = false) {
-      const modal = document.getElementById('profileModal');
-      modal.classList.remove('hidden');
-      document.getElementById('profileModalTitle').textContent = isFirstSetup
-        ? 'じぶんだけの ワールドを作ろう！'
+    let lastStepTime = 0;
+    function updateWorld(now) {
+      let moveDir = holdMoveDir;
+      if (keysPressed.left) moveDir -= 1;
+      if (keysPressed.right) moveDir += 1;
+
+      if (moveDir !== 0) {
+        player.targetX = null;
+        player.vx = moveDir * 4.2;
+        player.facing = moveDir;
+      } else if (player.targetX !== null) {
+        const diff = player.targetX - player.x;
+        if (Math.abs(diff) > 4) {
+          player.vx = Math.sign(diff) * 4.0;
+          player.facing = Math.sign(diff);
+        } else {
+          player.x = player.targetX;
+          player.vx = 0;
+          player.targetX = null;
+        }
+      } else {
+        player.vx = 0;
+      }
+
+      if (player.vx !== 0) {
+        player.x = Math.max(48, Math.min(WORLD_WIDTH - 48, player.x + player.vx));
+        player.walkPhase += 0.22;
+        if (now - lastStepTime > 230) {
+          playStepSound();
+          lastStepTime = now;
+        }
+      } else {
+        player.walkPhase = 0;
+      }
+
+      const desiredCam = player.x - canvas.width * 0.42;
+      const maxCam = Math.max(0, WORLD_WIDTH - canvas.width);
+      player.cameraX += (Math.max(0, Math.min(maxCam, desiredCam)) - player.cameraX) * 0.14;
+    }
+
+    function drawWorld() {
+      const room = getCurrentRoom();
+      const theme = getThemeInfo(room.themeId);
+      const isDark = theme.id === 'gameroom';
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(-player.cameraX, 0);
+
+      // 壁背景
+      ctx.fillStyle = theme.wall;
+      ctx.fillRect(0, 0, WORLD_WIDTH, FLOOR_Y);
+
+      // カスタム背景画像があればうっすら描画
+      if (bgImageObj) {
+        ctx.save();
+        ctx.globalAlpha = 0.25;
+        ctx.drawImage(bgImageObj, 0, 0, WORLD_WIDTH, FLOOR_Y);
+        ctx.restore();
+      }
+
+      // 秘密基地の窓（木漏れ日・空）
+      for (let wx = 180; wx < WORLD_WIDTH - 120; wx += 420) {
+        ctx.fillStyle = isDark ? '#151226' : '#CFEBF7';
+        ctx.fillRect(wx, 42, 96, 76);
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 5;
+        ctx.strokeRect(wx, 42, 96, 76);
+        ctx.beginPath();
+        ctx.moveTo(wx + 48, 42);
+        ctx.lineTo(wx + 48, 118);
+        ctx.moveTo(wx, 80);
+        ctx.lineTo(wx + 96, 80);
+        ctx.stroke();
+      }
+
+      // インテリア装飾（壁・棚の上）
+      if (Array.isArray(room.decors)) {
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        room.decors.forEach((icon, i) => {
+          const dx = 90 + i * 54;
+          ctx.fillText(icon, dx, 68);
+        });
+      }
+
+      // 床（ドールハウス・秘密基地の床）
+      ctx.fillStyle = theme.floor;
+      ctx.fillRect(0, FLOOR_Y, WORLD_WIDTH, canvas.height - FLOOR_Y);
+      ctx.fillStyle = theme.accent;
+      ctx.fillRect(0, FLOOR_Y, WORLD_WIDTH, 6);
+
+      // 床のタイル線
+      ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+      ctx.lineWidth = 2;
+      for (let fx = 0; fx < WORLD_WIDTH; fx += 64) {
+        ctx.beginPath();
+        ctx.moveTo(fx, FLOOR_Y + 6);
+        ctx.lineTo(fx, canvas.height);
+        ctx.stroke();
+      }
+
+      const nearest = getNearestInteractable();
+
+      // インタラクティブ家具・展示物・ドア描画
+      interactables.forEach((item) => {
+        const isNear = nearest && nearest.x === item.x && nearest.type === item.type;
+
+        if (item.type === 'desk') {
+          ctx.fillStyle = '#8B5A2B';
+          ctx.fillRect(item.x, FLOOR_Y - 38, item.w, 38);
+          ctx.fillStyle = '#B87A3D';
+          ctx.fillRect(item.x - 4, FLOOR_Y - 44, item.w + 8, 8);
+          ctx.font = '22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('✏️', item.x + item.w / 2, FLOOR_Y - 48);
+        } else if (item.type === 'shelf') {
+          ctx.fillStyle = '#6E4726';
+          ctx.fillRect(item.x, FLOOR_Y - 88, item.w, 88);
+          ctx.fillStyle = '#E59A3C';
+          ctx.fillRect(item.x + 8, FLOOR_Y - 76, 14, 24);
+          ctx.fillStyle = '#3E7B53';
+          ctx.fillRect(item.x + 26, FLOOR_Y - 76, 14, 24);
+          ctx.fillStyle = '#4B799E';
+          ctx.fillRect(item.x + 44, FLOOR_Y - 76, 14, 24);
+        } else if (item.type === 'door') {
+          ctx.fillStyle = '#5C3A21';
+          ctx.fillRect(item.x, FLOOR_Y - 104, item.w, 104);
+          ctx.fillStyle = '#F5C451';
+          ctx.beginPath();
+          ctx.arc(item.x + item.w - 14, FLOOR_Y - 50, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (item.type === 'exhibit') {
+          const h = item.featured ? 64 : 48;
+          ctx.fillStyle = item.featured ? '#E59A3C' : '#D9CBB2';
+          ctx.fillRect(item.x, FLOOR_Y - h, item.w, h);
+          ctx.strokeStyle = item.featured ? '#B8721E' : '#8B7B65';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(item.x, FLOOR_Y - h, item.w, h);
+          const genre = getGenreInfo(item.data.genreId);
+          ctx.font = item.featured ? '28px sans-serif' : '22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(genre.emoji, item.x + item.w / 2, FLOOR_Y - h / 2 + 8);
+        }
+
+        // ラベル吹き出し
+        ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+        ctx.textAlign = 'center';
+        const labelText = isNear ? `★ ${item.label}` : item.label;
+        const tw = ctx.measureText(labelText).width + 14;
+        const lx = item.x + item.w / 2;
+        const ly = FLOOR_Y - (item.type === 'door' ? 116 : item.type === 'shelf' ? 100 : 78);
+
+        ctx.fillStyle = isNear ? '#233D32' : 'rgba(255,255,255,0.92)';
+        ctx.beginPath();
+        ctx.roundRect(lx - tw / 2, ly - 16, tw, 22, 10);
+        ctx.fill();
+        ctx.fillStyle = isNear ? '#FFFFFF' : '#2B2927';
+        ctx.fillText(labelText, lx, ly - 1);
+      });
+
+      // プレイヤーキャラクター描画
+      const bob = Math.abs(Math.sin(player.walkPhase)) * 5;
+      ctx.save();
+      ctx.translate(player.x, FLOOR_Y - bob);
+
+      // 足元影
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, bob, 18, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // キャラ体＆アバター絵文字
+      ctx.font = '36px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.profile.avatar, 0, -8);
+
+      // 名前プレート
+      const nameTag = `${state.profile.ownerName}`;
+      ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+      const nw = ctx.measureText(nameTag).width + 12;
+      ctx.fillStyle = 'rgba(35, 61, 50, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(-nw / 2, -58, nw, 18, 8);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(nameTag, 0, -45);
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function gameLoop(now) {
+      updateWorld(now);
+      drawWorld();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* ==================== モーダル制御 ==================== */
+    function openProfileModal(isFirst = false) {
+      document.getElementById('profileModal').classList.remove('hidden');
+      document.getElementById('profileModalTitle').textContent = isFirst
+        ? 'じぶんの秘密基地を作ろう！'
         : '⚙️ ワールド・アバターのせってい';
-      document.getElementById('closeProfileModalBtn').classList.toggle('hidden', isFirstSetup);
-
-      document.getElementById('ownerNameInput').value = state.profile.ownerName === 'ぼうけんか' && isFirstSetup ? '' : state.profile.ownerName;
+      document.getElementById('closeProfileModalBtn').classList.toggle('hidden', isFirst);
+      document.getElementById('ownerNameInput').value = isFirst && state.profile.ownerName === 'ぼうけんか' ? '' : state.profile.ownerName;
       document.getElementById('ownerTitleSelect').value = state.profile.ownerTitle;
-      document.getElementById('worldNameInput').value = state.profile.worldName === 'わたしのマイワールド' && isFirstSetup ? '' : state.profile.worldName;
+      document.getElementById('worldNameInput').value = isFirst && state.profile.worldName === 'わたしのひみつ基地' ? '' : state.profile.worldName;
 
-      let chosenAvatar = state.profile.avatar;
       const grid = document.getElementById('avatarPickerGrid');
-      const renderAvatars = () => {
+      const renderAv = () => {
         grid.innerHTML = '';
         AVATARS.forEach((av) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `py-2 rounded-xl text-2xl border-2 transition ${
-            chosenAvatar === av ? 'bg-[#FFF5E6] border-[#E59A3C] scale-105' : 'bg-[#FAF7F0] border-[#DFD5C0]'
+          btn.className = `py-2 rounded-xl text-xl border-2 ${
+            state.profile.avatar === av ? 'bg-[#FFF5E6] border-[#E59A3C] scale-105' : 'bg-[#FAF7F0] border-[#D6CBB7]'
           }`;
           btn.textContent = av;
           btn.addEventListener('click', () => {
-            chosenAvatar = av;
             state.profile.avatar = av;
-            renderAvatars();
+            renderAv();
           });
           grid.appendChild(btn);
         });
       };
-      renderAvatars();
+      renderAv();
     }
 
-    /* ==================== モーダル：部屋作成・カスタマイズ ==================== */
     function openRoomModal(roomToEdit = null) {
       editingRoomId = roomToEdit ? roomToEdit.id : null;
-      modalRoomTheme = roomToEdit ? roomToEdit.themeId : 'museum';
+      modalRoomTheme = roomToEdit ? roomToEdit.themeId : 'workshop';
       modalRoomDecors = new Set(roomToEdit ? roomToEdit.decors : []);
       modalRoomBgImage = roomToEdit ? roomToEdit.bgImage : null;
 
-      document.getElementById('roomModalTitle').textContent = roomToEdit
-        ? '🎨 このへやをカスタマイズ'
-        : '＋ あたらしいへやを作る';
+      document.getElementById('roomModalTitle').textContent = roomToEdit ? '🎨 このへやをカスタマイズ' : '＋ あたらしいへやを作る';
       document.getElementById('roomNameInput').value = roomToEdit ? roomToEdit.name : '';
+      document.getElementById('roomFloorInput').value = roomToEdit ? (roomToEdit.floor || '') : `${state.rooms.length + 1}F`;
       document.getElementById('roomDescInput').value = roomToEdit ? roomToEdit.desc : '';
       document.getElementById('deleteRoomBtn').classList.toggle('hidden', !roomToEdit || state.rooms.length <= 1);
       document.getElementById('clearRoomBgImgBtn').classList.toggle('hidden', !modalRoomBgImage);
@@ -1225,10 +1154,10 @@
           const active = t.id === modalRoomTheme;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `flex items-center gap-1.5 px-2.5 py-2 rounded-xl border-2 text-xs font-bold transition ${
-            active ? 'bg-[#EAF5EA] border-[#3E7B53] text-[#233D32]' : 'bg-[#FAF7F0] border-[#DFD5C0] text-[#5C5349]'
+          btn.className = `flex items-center gap-1.5 px-2.5 py-2 rounded-xl border-2 text-xs font-bold ${
+            active ? 'bg-[#EAF5EA] border-[#3E7B53] text-[#233D32]' : 'bg-[#FAF7F0] border-[#D6CBB7] text-[#5C5349]'
           }`;
-          btn.innerHTML = `<span>${t.emoji}</span><span>${t.label}</span>`;
+          btn.textContent = `${t.emoji} ${t.label}`;
           btn.addEventListener('click', () => {
             modalRoomTheme = t.id;
             renderThemes();
@@ -1241,17 +1170,17 @@
       const decorPicker = document.getElementById('roomDecorPicker');
       const renderDecors = () => {
         decorPicker.innerHTML = '';
-        DECOR_ICONS.forEach((icon) => {
-          const active = modalRoomDecors.has(icon);
+        DECOR_ICONS.forEach((ic) => {
+          const active = modalRoomDecors.has(ic);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `w-9 h-9 rounded-xl border-2 text-lg flex items-center justify-center transition ${
-            active ? 'bg-[#FFF5E6] border-[#E59A3C]' : 'bg-[#FAF7F0] border-[#DFD5C0]'
+          btn.className = `w-9 h-9 rounded-xl border-2 text-lg flex items-center justify-center ${
+            active ? 'bg-[#FFF5E6] border-[#E59A3C]' : 'bg-[#FAF7F0] border-[#D6CBB7]'
           }`;
-          btn.textContent = icon;
+          btn.textContent = ic;
           btn.addEventListener('click', () => {
-            if (modalRoomDecors.has(icon)) modalRoomDecors.delete(icon);
-            else modalRoomDecors.add(icon);
+            if (modalRoomDecors.has(ic)) modalRoomDecors.delete(ic);
+            else modalRoomDecors.add(ic);
             renderDecors();
           });
           decorPicker.appendChild(btn);
@@ -1262,75 +1191,209 @@
       document.getElementById('roomModal').classList.remove('hidden');
     }
 
-    /* ==================== モーダル：カード詳細 ==================== */
+    function openCreateCardModal() {
+      const genreGrid = document.getElementById('createGenreGrid');
+      const renderGenres = () => {
+        genreGrid.innerHTML = '';
+        GENRES.forEach((g) => {
+          const active = g.id === selectedCreateGenre;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `flex items-center gap-1.5 p-2 rounded-xl border-2 text-left text-xs font-bold ${
+            active ? 'bg-[#EAF5EA] border-[#3E7B53] text-[#233D32]' : 'bg-[#FAF7F0] border-[#D6CBB7] text-[#5C5349]'
+          }`;
+          btn.textContent = `${g.emoji} ${g.label}`;
+          btn.addEventListener('click', () => {
+            selectedCreateGenre = g.id;
+            renderGenres();
+            applyGenreFields();
+          });
+          genreGrid.appendChild(btn);
+        });
+      };
+
+      const applyGenreFields = () => {
+        const g = getGenreInfo(selectedCreateGenre);
+        document.getElementById('dynamicField1Label').textContent = g.f1Label;
+        document.getElementById('dynamicField1Input').placeholder = g.f1Placeholder;
+        document.getElementById('dynamicField2Label').textContent = g.f2Label;
+        document.getElementById('dynamicField2Input').placeholder = g.f2Placeholder;
+      };
+
+      renderGenres();
+      applyGenreFields();
+
+      const dateEl = document.getElementById('cardDateInput');
+      if (!dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+
+      const roomBox = document.getElementById('createRoomCheckboxes');
+      const renderRoomChecks = () => {
+        roomBox.innerHTML = '';
+        state.rooms.forEach((r) => {
+          const t = getThemeInfo(r.themeId);
+          const checked = createSelectedRooms.has(r.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2.5 py-1 rounded-full text-xs font-bold border-2 ${
+            checked ? 'bg-[#3E7B53] text-white border-[#3E7B53]' : 'bg-[#FAF7F0] text-[#5C5349] border-[#D6CBB7]'
+          }`;
+          btn.textContent = `${checked ? '✓ ' : ''}${t.emoji} ${r.name}`;
+          btn.addEventListener('click', () => {
+            if (createSelectedRooms.has(r.id)) createSelectedRooms.delete(r.id);
+            else createSelectedRooms.add(r.id);
+            renderRoomChecks();
+          });
+          roomBox.appendChild(btn);
+        });
+      };
+      renderRoomChecks();
+
+      document.getElementById('createCardModal').classList.remove('hidden');
+    }
+
+    function openArchiveModal() {
+      const genreBar = document.getElementById('archiveGenreFilterBar');
+      const renderFilter = () => {
+        genreBar.innerHTML = '';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = `shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border-2 ${
+          archiveGenreFilter === 'ALL' ? 'bg-[#3E7B53] text-white border-[#3E7B53]' : 'bg-[#FAF7F0] text-[#5C5349] border-[#D6CBB7]'
+        }`;
+        allBtn.textContent = 'すべて';
+        allBtn.addEventListener('click', () => { archiveGenreFilter = 'ALL'; renderFilter(); renderArchiveCards(); });
+        genreBar.appendChild(allBtn);
+
+        GENRES.forEach((g) => {
+          const active = archiveGenreFilter === g.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `shrink-0 px-2.5 py-1 rounded-full text-xs font-bold border-2 ${
+            active ? 'bg-[#3E7B53] text-white border-[#3E7B53]' : 'bg-[#FAF7F0] text-[#5C5349] border-[#D6CBB7]'
+          }`;
+          btn.textContent = `${g.emoji} ${g.label}`;
+          btn.addEventListener('click', () => { archiveGenreFilter = g.id; renderFilter(); renderArchiveCards(); });
+          genreBar.appendChild(btn);
+        });
+      };
+
+      const monthSel = document.getElementById('archiveMonthSelect');
+      const ymSet = new Set(state.cards.map((c) => (c.date || '').slice(0, 7)).filter(Boolean));
+      monthSel.innerHTML = '<option value="ALL">すべての ねん・つき</option>';
+      Array.from(ymSet).sort((a, b) => b.localeCompare(a)).forEach((ym) => {
+        const [y, m] = ym.split('-');
+        const opt = document.createElement('option');
+        opt.value = ym;
+        opt.textContent = `${y}年 ${Number(m)}月`;
+        monthSel.appendChild(opt);
+      });
+
+      renderFilter();
+      renderArchiveCards();
+      document.getElementById('archiveModal').classList.remove('hidden');
+    }
+
+    function renderArchiveCards() {
+      const q = document.getElementById('archiveSearchInput').value.trim().toLowerCase();
+      const month = document.getElementById('archiveMonthSelect').value;
+      const status = document.getElementById('archiveStatusSelect').value;
+
+      const list = state.cards.filter((c) => {
+        if (archiveGenreFilter !== 'ALL' && c.genreId !== archiveGenreFilter) return false;
+        if (month !== 'ALL' && !(c.date || '').startsWith(month)) return false;
+        const cnt = Array.isArray(c.roomIds) ? c.roomIds.length : 0;
+        if (status === 'DISPLAYED' && cnt === 0) return false;
+        if (status === 'UNASSIGNED' && cnt > 0) return false;
+        if (q) {
+          const hay = `${c.title} ${c.field1} ${c.field2} ${c.tags}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById('archiveCardsGrid');
+      grid.innerHTML = '';
+      if (list.length === 0) {
+        grid.innerHTML = '<p class="col-span-full text-center text-xs text-[#6D6256] py-8">きろくが みつからないよ</p>';
+        return;
+      }
+
+      list.forEach((c) => {
+        const g = getGenreInfo(c.genreId);
+        const rNames = (c.roomIds || []).map((id) => state.rooms.find((r) => r.id === id)?.name).filter(Boolean);
+        const cardEl = document.createElement('article');
+        cardEl.className = 'rounded-2xl border-2 border-[#D6CBB7] bg-[#FAF7F0] p-3 space-y-1.5 cursor-pointer';
+        cardEl.innerHTML = `
+          <div class="flex items-center justify-between text-[10px] font-bold">
+            <span class="text-[#2B593B]">${g.emoji} ${g.label}</span>
+            <span class="text-[#7A6F62]">${escapeHTML(c.date)}</span>
+          </div>
+          ${c.photo ? `<img src="${c.photo}" alt="" class="w-full h-24 object-cover rounded-xl border border-[#D6CBB7]" />` : ''}
+          <div class="text-xs font-black text-[#233D32]">${escapeHTML(c.title)}</div>
+          <div class="text-[10px] font-bold ${rNames.length > 0 ? 'text-[#B86B14]' : 'text-[#7A6F62]'}">
+            ${rNames.length > 0 ? '🏰 ' + escapeHTML(rNames.join('・')) : '📦 保管のみ'}
+          </div>
+        `;
+        cardEl.addEventListener('click', () => openCardDetailModal(c.id));
+        grid.appendChild(cardEl);
+      });
+    }
+
     function openCardDetailModal(cardId) {
       const card = state.cards.find((c) => c.id === cardId);
       if (!card) return;
       activeDetailCardId = cardId;
+      const g = getGenreInfo(card.genreId);
 
-      const genre = getGenreInfo(card.genreId);
-      document.getElementById('detailGenreBadge').textContent = `${genre.emoji} ${genre.label}`;
+      document.getElementById('detailGenreBadge').textContent = `${g.emoji} ${g.label}`;
       document.getElementById('detailTitle').textContent = card.title;
       document.getElementById('detailDate').textContent = card.date;
 
-      const photoEl = document.getElementById('detailPhoto');
-      if (card.photo) {
-        photoEl.src = card.photo;
-        photoEl.classList.remove('hidden');
-      } else {
-        photoEl.classList.add('hidden');
-      }
+      const photo = document.getElementById('detailPhoto');
+      if (card.photo) { photo.src = card.photo; photo.classList.remove('hidden'); }
+      else { photo.classList.add('hidden'); }
 
       const f1Box = document.getElementById('detailField1Box');
       if (card.field1) {
         f1Box.classList.remove('hidden');
-        document.getElementById('detailField1Label').textContent = genre.f1Label.replace(/^④\s*/, '');
+        document.getElementById('detailField1Label').textContent = g.f1Label;
         document.getElementById('detailField1Text').textContent = card.field1;
-      } else {
-        f1Box.classList.add('hidden');
-      }
+      } else { f1Box.classList.add('hidden'); }
 
       const f2Box = document.getElementById('detailField2Box');
       if (card.field2) {
         f2Box.classList.remove('hidden');
-        document.getElementById('detailField2Label').textContent = genre.f2Label.replace(/^⑤\s*/, '');
+        document.getElementById('detailField2Label').textContent = g.f2Label;
         document.getElementById('detailField2Text').textContent = card.field2;
-      } else {
-        f2Box.classList.add('hidden');
-      }
+      } else { f2Box.classList.add('hidden'); }
 
       const tagsRow = document.getElementById('detailTagsRow');
       const tags = (card.tags || '').split(/[\s、,]+/).filter(Boolean);
       if (tags.length > 0) {
         tagsRow.classList.remove('hidden');
-        tagsRow.innerHTML = tags.map((t) => `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F2ECE1] text-[#5C5349]">#${escapeHTML(t)}</span>`).join('');
-      } else {
-        tagsRow.classList.add('hidden');
-      }
+        tagsRow.innerHTML = tags.map((t) => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFE8D8] text-[#5C5349]">#${escapeHTML(t)}</span>`).join('');
+      } else { tagsRow.classList.add('hidden'); }
 
       const renderDetailRooms = () => {
         const box = document.getElementById('detailRoomsToggleList');
         box.innerHTML = '';
-        state.rooms.forEach((room) => {
-          const theme = getThemeInfo(room.themeId);
-          const isIn = Array.isArray(card.roomIds) && card.roomIds.includes(room.id);
+        state.rooms.forEach((r) => {
+          const t = getThemeInfo(r.themeId);
+          const isIn = Array.isArray(card.roomIds) && card.roomIds.includes(r.id);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `px-3 py-1.5 rounded-full text-xs font-bold border-2 transition ${
-            isIn ? 'bg-[#3E7B53] text-white border-[#3E7B53]' : 'bg-[#FAF7F0] text-[#5C5349] border-[#DFD5C0]'
+          btn.className = `px-2.5 py-1 rounded-full text-xs font-bold border-2 ${
+            isIn ? 'bg-[#3E7B53] text-white border-[#3E7B53]' : 'bg-[#FAF7F0] text-[#5C5349] border-[#D6CBB7]'
           }`;
-          btn.textContent = `${isIn ? '✓ 展示中：' : '＋ 飾る：'}${theme.emoji} ${room.name}`;
+          btn.textContent = `${isIn ? '✓ 展示中：' : '＋ 飾る：'}${t.emoji} ${r.name}`;
           btn.addEventListener('click', () => {
             if (!Array.isArray(card.roomIds)) card.roomIds = [];
-            if (card.roomIds.includes(room.id)) {
-              card.roomIds = card.roomIds.filter((id) => id !== room.id);
-            } else {
-              card.roomIds.push(room.id);
-            }
+            if (card.roomIds.includes(r.id)) card.roomIds = card.roomIds.filter((id) => id !== r.id);
+            else card.roomIds.push(r.id);
             saveState();
             renderDetailRooms();
-            renderWorldView();
-            renderArchiveView();
+            renderTopAndRooms();
+            if (!document.getElementById('archiveModal').classList.contains('hidden')) renderArchiveCards();
           });
           box.appendChild(btn);
         });
@@ -1340,48 +1403,34 @@
       document.getElementById('cardDetailModal').classList.remove('hidden');
     }
 
-    /* ==================== イベント登録 ==================== */
-    document.getElementById('navWorldBtn').addEventListener('click', () => switchMainView('world'));
-    document.getElementById('navCreateBtn').addEventListener('click', () => switchMainView('create'));
-    document.getElementById('navArchiveBtn').addEventListener('click', () => switchMainView('archive'));
-
-    document.getElementById('openProfileSettingsBtn').addEventListener('click', () => openProfileModal(false));
-    document.getElementById('closeProfileModalBtn').addEventListener('click', () => {
-      document.getElementById('profileModal').classList.add('hidden');
+    /* ==================== イベントリスナー ==================== */
+    document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      renderTopAndRooms();
     });
 
+    document.getElementById('openProfileBtn').addEventListener('click', () => openProfileModal(false));
+    document.getElementById('closeProfileModalBtn').addEventListener('click', () => document.getElementById('profileModal').classList.add('hidden'));
     document.getElementById('saveProfileBtn').addEventListener('click', () => {
       const name = document.getElementById('ownerNameInput').value.trim() || 'ぼうけんか';
       const title = document.getElementById('ownerTitleSelect').value;
-      const worldName = document.getElementById('worldNameInput').value.trim() || `${name}のマイワールド`;
-
-      state.profile.ownerName = name;
-      state.profile.ownerTitle = title;
-      state.profile.worldName = worldName;
+      const worldName = document.getElementById('worldNameInput').value.trim() || `${name}のひみつ基地`;
+      state.profile = { ...state.profile, ownerName: name, ownerTitle: title, worldName };
       state.initialized = true;
       saveState();
-      renderHeader();
-      renderWorldView();
+      renderTopAndRooms();
       document.getElementById('profileModal').classList.add('hidden');
-      showToast(`「${worldName}」を かいとうしたよ！`);
+      showToast(`「${worldName}」が完成したよ！`);
     });
 
     document.getElementById('openAddRoomBtn').addEventListener('click', () => openRoomModal(null));
-    document.getElementById('openCustomizeRoomBtn').addEventListener('click', () => {
-      const currentRoom = state.rooms.find((r) => r.id === state.activeRoomId);
-      openRoomModal(currentRoom);
-    });
-    document.getElementById('closeRoomModalBtn').addEventListener('click', () => {
-      document.getElementById('roomModal').classList.add('hidden');
-    });
-
-    document.getElementById('pickRoomBgImgBtn').addEventListener('click', () => {
-      document.getElementById('roomBgImgInput').click();
-    });
+    document.getElementById('openCustomizeRoomBtn').addEventListener('click', () => openRoomModal(getCurrentRoom()));
+    document.getElementById('closeRoomModalBtn').addEventListener('click', () => document.getElementById('roomModal').classList.add('hidden'));
+    document.getElementById('pickRoomBgImgBtn').addEventListener('click', () => document.getElementById('roomBgImgInput').click());
     document.getElementById('roomBgImgInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      resizeImageFile(file, 900, (dataUrl) => {
-        modalRoomBgImage = dataUrl;
+      resizeImageFile(e.target.files?.[0], 900, (url) => {
+        modalRoomBgImage = url;
         document.getElementById('clearRoomBgImgBtn').classList.remove('hidden');
         showToast('背景しゃしんを セットしたよ！');
       });
@@ -1393,123 +1442,96 @@
 
     document.getElementById('saveRoomBtn').addEventListener('click', () => {
       const name = document.getElementById('roomNameInput').value.trim();
-      if (!name) {
-        showToast('へやの なまえを いれてね！');
-        return;
-      }
+      if (!name) { showToast('へやのなまえを いれてね！'); return; }
+      const floor = document.getElementById('roomFloorInput').value.trim();
       const desc = document.getElementById('roomDescInput').value.trim();
 
       if (editingRoomId) {
-        const room = state.rooms.find((r) => r.id === editingRoomId);
-        if (room) {
-          room.name = name;
-          room.desc = desc;
-          room.themeId = modalRoomTheme;
-          room.decors = Array.from(modalRoomDecors);
-          room.bgImage = modalRoomBgImage;
+        const r = state.rooms.find((x) => x.id === editingRoomId);
+        if (r) {
+          r.name = name; r.floor = floor; r.desc = desc;
+          r.themeId = modalRoomTheme; r.decors = Array.from(modalRoomDecors); r.bgImage = modalRoomBgImage;
         }
-        showToast(`「${name}」を 更新したよ！`);
+        showToast(`「${name}」を かざったよ！`);
       } else {
-        const newRoom = {
+        const nr = {
           id: 'room_' + Date.now(),
-          name,
-          desc,
+          name, floor, desc,
           themeId: modalRoomTheme,
           decors: Array.from(modalRoomDecors),
           bgImage: modalRoomBgImage,
           itemOrder: [],
           featuredCardId: null
         };
-        state.rooms.push(newRoom);
-        state.activeRoomId = newRoom.id;
+        state.rooms.push(nr);
+        state.activeRoomId = nr.id;
         showToast(`あたらしいへや「${name}」を作ったよ！`);
       }
-
       saveState();
-      renderWorldView();
+      renderTopAndRooms();
       document.getElementById('roomModal').classList.add('hidden');
     });
 
     document.getElementById('deleteRoomBtn').addEventListener('click', () => {
       if (!editingRoomId || state.rooms.length <= 1) return;
-      if (!confirm('このへやを 消しても いいですか？（中のきろくカード自体は消えません）')) return;
+      if (!confirm('このへやを 消しますか？（カード自体は消えません）')) return;
       state.rooms = state.rooms.filter((r) => r.id !== editingRoomId);
-      state.cards.forEach((c) => {
-        if (Array.isArray(c.roomIds)) {
-          c.roomIds = c.roomIds.filter((id) => id !== editingRoomId);
-        }
-      });
+      state.cards.forEach((c) => { if (Array.isArray(c.roomIds)) c.roomIds = c.roomIds.filter((id) => id !== editingRoomId); });
       state.activeRoomId = state.rooms[0].id;
       saveState();
-      renderWorldView();
+      renderTopAndRooms();
       document.getElementById('roomModal').classList.add('hidden');
-      showToast('へやを 消しました');
     });
 
-    document.getElementById('modeStandardBtn').addEventListener('click', () => {
-      state.roomLayoutMode = 'standard';
-      saveState();
-      renderWorldView();
-    });
-    document.getElementById('modeCustomLayoutBtn').addEventListener('click', () => {
-      state.roomLayoutMode = 'custom';
-      saveState();
-      renderWorldView();
-    });
+    document.getElementById('layoutStandardBtn').addEventListener('click', () => { state.layoutMode = 'standard'; saveState(); renderTopAndRooms(); });
+    document.getElementById('layoutCustomBtn').addEventListener('click', () => { state.layoutMode = 'custom'; saveState(); renderTopAndRooms(); });
 
     document.getElementById('openPickForRoomBtn').addEventListener('click', () => {
-      const currentRoom = state.rooms.find((r) => r.id === state.activeRoomId);
+      const room = getCurrentRoom();
       const list = document.getElementById('pickForRoomList');
       list.innerHTML = '';
-
       if (state.cards.length === 0) {
-        list.innerHTML = '<p class="text-xs text-[#6D6256] text-center py-6">まだ きろくカードが ありません。「きろくする」から作ってみよう！</p>';
+        list.innerHTML = '<p class="text-xs text-[#6D6256] text-center py-6">まだ きろくカードが ないよ。きろくデスクから作ってみよう！</p>';
       } else {
         state.cards.forEach((card) => {
-          const genre = getGenreInfo(card.genreId);
-          const isIn = Array.isArray(card.roomIds) && card.roomIds.includes(currentRoom.id);
-          const row = document.createElement('label');
-          row.className = 'flex items-center gap-2.5 p-2.5 rounded-xl border-2 border-[#DFD5C0] bg-[#FAF7F0] cursor-pointer';
-          row.innerHTML = `
+          const g = getGenreInfo(card.genreId);
+          const isIn = Array.isArray(card.roomIds) && card.roomIds.includes(room.id);
+          const lbl = document.createElement('label');
+          lbl.className = 'flex items-center gap-2.5 p-2 rounded-xl border-2 border-[#D6CBB7] bg-[#FAF7F0] cursor-pointer';
+          lbl.innerHTML = `
             <input type="checkbox" ${isIn ? 'checked' : ''} class="w-4 h-4 accent-[#3E7B53]" />
-            <span class="text-lg">${genre.emoji}</span>
+            <span class="text-base">${g.emoji}</span>
             <div class="min-w-0 flex-1">
               <div class="text-xs font-black text-[#233D32] truncate">${escapeHTML(card.title)}</div>
               <div class="text-[10px] text-[#7A6F62]">${escapeHTML(card.date)}</div>
             </div>
           `;
-          row.querySelector('input').addEventListener('change', (e) => {
+          lbl.querySelector('input').addEventListener('change', (e) => {
             if (!Array.isArray(card.roomIds)) card.roomIds = [];
-            if (e.target.checked) {
-              if (!card.roomIds.includes(currentRoom.id)) card.roomIds.push(currentRoom.id);
-            } else {
-              card.roomIds = card.roomIds.filter((id) => id !== currentRoom.id);
-            }
+            if (e.target.checked) { if (!card.roomIds.includes(room.id)) card.roomIds.push(room.id); }
+            else { card.roomIds = card.roomIds.filter((id) => id !== room.id); }
             saveState();
           });
-          list.appendChild(row);
+          list.appendChild(lbl);
         });
       }
       document.getElementById('pickForRoomModal').classList.remove('hidden');
     });
 
-    const closePickModal = () => {
-      document.getElementById('pickForRoomModal').classList.add('hidden');
-      renderWorldView();
-    };
+    const closePickModal = () => { document.getElementById('pickForRoomModal').classList.add('hidden'); renderTopAndRooms(); };
     document.getElementById('closePickForRoomBtn').addEventListener('click', closePickModal);
     document.getElementById('donePickForRoomBtn').addEventListener('click', closePickModal);
 
-    // 記録作成画面の写真
+    // 記録作成
+    document.getElementById('quickCreateBtn').addEventListener('click', openCreateCardModal);
+    document.getElementById('closeCreateModalBtn').addEventListener('click', () => document.getElementById('createCardModal').classList.add('hidden'));
     document.getElementById('cardPhotoDrop').addEventListener('click', (e) => {
-      if (e.target.closest('#cardPhotoRemoveBtn')) return;
-      document.getElementById('cardPhotoInput').click();
+      if (!e.target.closest('#cardPhotoRemoveBtn')) document.getElementById('cardPhotoInput').click();
     });
     document.getElementById('cardPhotoInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      resizeImageFile(file, 900, (dataUrl) => {
-        createPhotoDataUrl = dataUrl;
-        document.getElementById('cardPhotoPreviewImg').src = dataUrl;
+      resizeImageFile(e.target.files?.[0], 900, (url) => {
+        createPhotoDataUrl = url;
+        document.getElementById('cardPhotoPreviewImg').src = url;
         document.getElementById('cardPhotoPlaceholder').classList.add('hidden');
         document.getElementById('cardPhotoPreviewWrap').classList.remove('hidden');
       });
@@ -1524,11 +1546,7 @@
 
     document.getElementById('saveNewCardBtn').addEventListener('click', () => {
       const title = document.getElementById('cardTitleInput').value.trim();
-      if (!title) {
-        showToast('タイトル・なまえを いれてね！');
-        return;
-      }
-
+      if (!title) { showToast('タイトル・なまえを いれてね！'); return; }
       const newCard = {
         id: 'card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         genreId: selectedCreateGenre,
@@ -1540,12 +1558,9 @@
         tags: document.getElementById('cardTagsInput').value.trim(),
         roomIds: Array.from(createSelectedRooms)
       };
-
       state.cards.unshift(newCard);
       saveState();
-      renderHeader();
 
-      // フォームリセット
       document.getElementById('cardTitleInput').value = '';
       document.getElementById('dynamicField1Input').value = '';
       document.getElementById('dynamicField2Input').value = '';
@@ -1556,41 +1571,81 @@
       document.getElementById('cardPhotoPlaceholder').classList.remove('hidden');
       createSelectedRooms.clear();
 
-      if (newCard.roomIds.length > 0) {
+      if (newCard.roomIds.length > 0 && !newCard.roomIds.includes(state.activeRoomId)) {
         state.activeRoomId = newCard.roomIds[0];
-        showToast(`「${title}」を ほぞんして へやに飾ったよ！`);
-        switchMainView('world');
+      }
+      renderTopAndRooms();
+      document.getElementById('createCardModal').classList.add('hidden');
+      showToast(newCard.roomIds.length > 0 ? `「${title}」を ほぞんして 飾ったよ！` : `「${title}」を 保管したよ！`);
+    });
+
+    // アーカイブ
+    document.getElementById('quickArchiveBtn').addEventListener('click', openArchiveModal);
+    document.getElementById('closeArchiveModalBtn').addEventListener('click', () => document.getElementById('archiveModal').classList.add('hidden'));
+    document.getElementById('archiveSearchInput').addEventListener('input', renderArchiveCards);
+    document.getElementById('archiveMonthSelect').addEventListener('change', renderArchiveCards);
+    document.getElementById('archiveStatusSelect').addEventListener('change', renderArchiveCards);
+
+    // 詳細
+    const closeDetailModal = () => document.getElementById('cardDetailModal').classList.add('hidden');
+    document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
+    document.getElementById('closeDetailBottomBtn').addEventListener('click', closeDetailModal);
+    document.getElementById('deleteCardBtn').addEventListener('click', () => {
+      if (!activeDetailCardId) return;
+      if (!confirm('この きろくを 消しますか？')) return;
+      state.cards = state.cards.filter((c) => c.id !== activeDetailCardId);
+      saveState();
+      renderTopAndRooms();
+      if (!document.getElementById('archiveModal').classList.contains('hidden')) renderArchiveCards();
+      closeDetailModal();
+      showToast('きろくを 消しました');
+    });
+
+    // 移動＆調べる操作
+    const bindHold = (btnId, dir) => {
+      const b = document.getElementById(btnId);
+      b.addEventListener('pointerdown', () => { holdMoveDir = dir; });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => { if (holdMoveDir === dir) holdMoveDir = 0; }));
+    };
+    bindHold('moveLeftBtn', -1);
+    bindHold('moveRightBtn', 1);
+    document.getElementById('interactBtn').addEventListener('click', triggerInteract);
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const worldClickX = (e.clientX - rect.left) * scaleX + player.cameraX;
+
+      const clickedItem = interactables.find((it) => worldClickX >= it.x - 10 && worldClickX <= it.x + it.w + 10);
+      if (clickedItem) {
+        const dest = clickedItem.x + clickedItem.w / 2;
+        if (Math.abs(player.x - dest) < 55) {
+          triggerInteract();
+        } else {
+          player.targetX = dest;
+        }
       } else {
-        showToast(`「${title}」を きろく一覧に ほぞんしたよ！`);
-        switchMainView('archive');
+        player.targetX = Math.max(48, Math.min(WORLD_WIDTH - 48, worldClickX));
       }
     });
 
-    // アーカイブ検索イベント
-    document.getElementById('archiveSearchInput').addEventListener('input', renderArchiveView);
-    document.getElementById('archiveMonthSelect').addEventListener('change', renderArchiveView);
-    document.getElementById('archiveDisplayStatusSelect').addEventListener('change', renderArchiveView);
-
-    // 詳細モーダルイベント
-    const closeDetail = () => document.getElementById('cardDetailModal').classList.add('hidden');
-    document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetail);
-    document.getElementById('closeDetailBottomBtn').addEventListener('click', closeDetail);
-    document.getElementById('deleteCardBtn').addEventListener('click', () => {
-      if (!activeDetailCardId) return;
-      if (!confirm('この きろくカードを けしても いいですか？')) return;
-      state.cards = state.cards.filter((c) => c.id !== activeDetailCardId);
-      saveState();
-      renderHeader();
-      renderWorldView();
-      renderArchiveView();
-      closeDetail();
-      showToast('きろくを けしました');
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysPressed.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysPressed.right = true;
+      if ((e.key === ' ' || e.key === 'Enter') && document.querySelector('.fixed:not(.hidden)') === null) {
+        e.preventDefault();
+        triggerInteract();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keysPressed.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keysPressed.right = false;
     });
 
-    /* ==================== 初期化 ==================== */
+    /* ==================== 起動 ==================== */
     loadState();
-    renderHeader();
-    renderWorldView();
+    renderTopAndRooms();
+    requestAnimationFrame(gameLoop);
     if (!state.initialized) {
       openProfileModal(true);
     }
