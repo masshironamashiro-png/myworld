@@ -125,7 +125,7 @@
     </div>
 
     <!-- フルサイズ・ドールハウスキャンバス -->
-    <div class="flex-1 min-h-0 rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#6A5C4B] bg-[#25211D] shadow-xl">
+    <div class="flex-1 min-h-0 rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-[#6A5C4B] bg-[#F7F0DF] shadow-xl relative">
       <canvas id="worldCanvas"></canvas>
     </div>
 
@@ -506,10 +506,9 @@
       { id: 'zoo', label: '動物園', emoji: '🦁', wall: '#E2F2DA', floor: '#467E34', accent: '#2D591F' }
     ];
 
-    // 家具カタログ（type: 'desk' | 'shelf' | 'exhibit_frame' | 'exhibit_stand' | 'exhibit_shelf' | 'platform' | 'ladder' | 'decor' | 'custom_pixel'）
     const BASE_FURNITURE_CATALOG = [
       { kind: 'platform', label: 'のれる足場ブロック', emoji: '🧱', w: 120, h: 26, platform: true, canHoldCard: true },
-      { kind: 'ladder', label: 'はしご', emoji: '🪜', w: 46, h: 150, ladder: true },
+      { kind: 'ladder', label: 'はしご', emoji: '🪜', w: 46, h: 140, ladder: true },
       { kind: 'exhibit_frame', label: '壁かけ額縁', emoji: '🖼️', w: 96, h: 80, canHoldCard: true },
       { kind: 'exhibit_stand', label: 'ガラス展示台', emoji: '🏺', w: 92, h: 72, canHoldCard: true },
       { kind: 'exhibit_shelf', label: '作品シェルフ', emoji: '📚', w: 108, h: 82, platform: true, canHoldCard: true },
@@ -529,7 +528,7 @@
     function generateThemeFurniture(themeId) {
       const make = (obj) => ({
         uid: 'f_' + Math.random().toString(36).slice(2, 7) + '_' + Math.floor(Math.random() * 999),
-        yOffset: 0, // 0 = 床面基準。プラスで上へ持ち上がる
+        yOffset: 0,
         cardId: null,
         ...obj
       });
@@ -537,10 +536,10 @@
       const base = [
         make({ kind: 'desk', label: 'きろくデスク', emoji: '✏️', x: 95, w: 96, h: 56, action: 'create' }),
         make({ kind: 'shelf', label: 'きろく本棚', emoji: '🗂️', x: 225, w: 88, h: 108, action: 'archive' }),
-        make({ kind: 'exhibit_frame', label: '壁かけ額縁', emoji: '🖼️', x: 365, w: 96, h: 80, yOffset: 115, canHoldCard: true }),
+        make({ kind: 'exhibit_frame', label: '壁かけ額縁', emoji: '🖼️', x: 365, w: 96, h: 80, yOffset: 105, canHoldCard: true }),
         make({ kind: 'exhibit_stand', label: 'ガラス展示台', emoji: '🏺', x: 375, w: 92, h: 72, yOffset: 0, canHoldCard: true }),
-        make({ kind: 'platform', label: 'のれる足場ブロック', emoji: '🧱', x: 525, w: 120, h: 26, yOffset: 95, platform: true, canHoldCard: true }),
-        make({ kind: 'ladder', label: 'はしご', emoji: '🪜', x: 482, w: 46, h: 121, yOffset: 0, ladder: true })
+        make({ kind: 'platform', label: 'のれる足場ブロック', emoji: '🧱', x: 525, w: 120, h: 26, yOffset: 88, platform: true, canHoldCard: true }),
+        make({ kind: 'ladder', label: 'はしご', emoji: '🪜', x: 482, w: 46, h: 114, yOffset: 0, ladder: true })
       ];
 
       const extrasMap = {
@@ -564,7 +563,7 @@
       { id: 'idea', label: 'ひらめき・おはなし', emoji: '💡', f1Label: 'テーマ・ジャンル', f1Placeholder: '例：未来のどうぐ、ぼうけんストーリー', f2Label: 'アイデアメモ・ないよう', f2Placeholder: '例：こんなものがあったら 面白いな！' }
     ];
 
-    const STORAGE_KEY = 'myworld_base_v3';
+    const STORAGE_KEY = 'myworld_base_v4_1';
 
     /* ==================== 状態管理 ==================== */
     let state = {
@@ -579,7 +578,7 @@
         ownerTitle: '館長',
         worldName: 'わたしのひみつ基地'
       },
-      customFurniture: [], // { id, name, grid, palette, w, h, platform, canHoldCard }
+      customFurniture: [],
       rooms: [],
       cards: [],
       activeRoomId: null
@@ -588,11 +587,10 @@
     const canvas = document.getElementById('worldCanvas');
     const ctx = canvas.getContext('2d');
     const WORLD_WIDTH = 1520;
-    const WORLD_HEIGHT = 640;
 
     let player = {
       x: 150,
-      y: 0, // 0 = 床面基準。プラスで上へ
+      y: 0,
       vx: 0,
       vy: 0,
       onGround: true,
@@ -612,6 +610,7 @@
     let holdMoveDir = 0;
     let bgImageObj = null;
     const photoCache = new Map();
+    let lastStepTime = 0;
 
     let selectedCreateGenre = GENRES[0].id;
     let createPhotoDataUrl = null;
@@ -628,7 +627,7 @@
     let pixelEraserMode = false;
     let isDrawingPixel = false;
 
-    /* ==================== キャンバス動的リサイズ ==================== */
+    /* ==================== キャンバス動的リサイズ・スケーリング ==================== */
     function resizeWorldCanvas() {
       const parent = canvas.parentElement;
       if (!parent) return;
@@ -639,13 +638,16 @@
       canvas.height = Math.round(rect.height * dpr);
     }
 
-    function getFloorScreenY() {
-      // 画面高さに応じて床位置を配置し、壁エリアと床エリアの両方をしっかり確保
-      return Math.round(canvas.height * 0.78);
+    function getWorldScale() {
+      // 縦長画面でも大きすぎず小さすぎず、壁・床・キャラが収まるスケール
+      const s = canvas.height / 560;
+      return Math.max(0.85, Math.min(2.1, s));
     }
 
-    function getWorldScale() {
-      return canvas.height / 520;
+    function getFloorScreenY() {
+      // 床位置を画面下から約22%〜26%の位置にして、壁と床の両方を広々と確保
+      const marginBottom = Math.max(70, Math.round(canvas.height * 0.22));
+      return canvas.height - marginBottom;
     }
 
     /* ==================== 効果音 ==================== */
@@ -668,7 +670,6 @@
       } catch (e) {}
     }
 
-    let lastStepTime = 0;
     function playStep() { playTone(player.facing > 0 ? 190 : 215, 0.04, 'sine', 0.04); }
     function playJump() { playTone(320, 0.11, 'square', 0.05); }
     function playChime() {
@@ -679,7 +680,7 @@
     /* ==================== ストレージ ==================== */
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('myworld_base_v3');
         if (raw) {
           const parsed = JSON.parse(raw);
           state = {
@@ -815,7 +816,7 @@
       });
 
       const room = getCurrentRoom();
-      if (room.bgImage) {
+      if (room && room.bgImage) {
         const img = new Image();
         img.onload = () => { bgImageObj = img; };
         img.src = room.bgImage;
@@ -866,7 +867,7 @@
             label: item.label,
             emoji: item.emoji,
             x: Math.round(Math.max(40, Math.min(WORLD_WIDTH - 140, player.x + 20))),
-            yOffset: item.kind === 'exhibit_frame' ? 110 : 0,
+            yOffset: item.kind === 'exhibit_frame' ? 105 : 0,
             w: item.w,
             h: item.h,
             platform: !!item.platform,
@@ -912,7 +913,7 @@
     function jumpPlayer() {
       if (buildMode) return;
       if (player.onGround) {
-        player.vy = 11.5;
+        player.vy = 11.2;
         player.onGround = false;
         playJump();
       }
@@ -976,7 +977,6 @@
       }
     }
 
-    let lastStepTime = 0;
     function updateWorld(now) {
       if (buildMode) return;
 
@@ -1015,7 +1015,6 @@
         player.y += player.vy;
       }
 
-      // 乗れる足場（platform）との着地判定（上から降りてきたときのみ）
       const room = getCurrentRoom();
       let landed = false;
       if (player.vy <= 0) {
@@ -1058,7 +1057,6 @@
 
     /* ==================== リッチな家具・植物・水槽・額縁描画 ==================== */
     function drawRichFurniture(f, rectX, rectTopY, w, h, isSelected, isNear) {
-      // 接地影（床付近にあるとき）
       if ((f.yOffset || 0) < 12 && !f.ladder) {
         ctx.fillStyle = 'rgba(0,0,0,0.22)';
         ctx.beginPath();
@@ -1082,7 +1080,6 @@
           }
         }
       } else if (f.kind === 'platform') {
-        // 登れるブロック（レンガ・木製足場）
         ctx.fillStyle = '#B86B35';
         ctx.beginPath();
         ctx.roundRect(rectX, rectTopY, w, h, 6);
@@ -1147,7 +1144,6 @@
         ctx.fillStyle = '#4B799E';
         ctx.fillRect(rectX + 52, rectTopY + 14, 16, 28);
       } else if (f.emoji === '🪴') {
-        // 観葉植物（鉢＋葉っぱを綺麗に描き込み）
         ctx.fillStyle = '#C86D44';
         ctx.beginPath();
         ctx.moveTo(rectX + 14, rectTopY + h - 22);
@@ -1163,7 +1159,6 @@
         ctx.ellipse(rectX + w / 2, rectTopY + h - 46, 10, 14, 0, 0, Math.PI * 2);
         ctx.fill();
       } else if (f.emoji === '🐠') {
-        // 水槽（水のグラデーション＋魚）
         ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
         ctx.fillRect(rectX + 4, rectTopY + 8, w - 8, h - 14);
         ctx.strokeStyle = '#1D5B73';
@@ -1174,8 +1169,7 @@
         ctx.ellipse(rectX + w * 0.45, rectTopY + h * 0.55, 11, 6, 0, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        // その他家具は丸みのある台座＋アイコン
-        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
         ctx.beginPath();
         ctx.roundRect(rectX + 4, rectTopY + 6, w - 8, h - 6, 12);
         ctx.fill();
@@ -1184,7 +1178,6 @@
         ctx.fillText(f.emoji, rectX + w / 2, rectTopY + h / 2 + 10);
       }
 
-      // 展示カード写真・アイコン描画
       const attachedCard = f.cardId ? state.cards.find((c) => c.id === f.cardId) : null;
       if (attachedCard) {
         const img = photoCache.get(attachedCard.id);
@@ -1206,7 +1199,6 @@
         ctx.setLineDash([]);
       }
 
-      // ラベル
       const label = attachedCard
         ? `${isNear ? '★ ' : ''}${attachedCard.title}`
         : `${isNear ? '★ ' : ''}${f.label}`;
@@ -1224,6 +1216,7 @@
     }
 
     function drawPixelGridToCanvas(targetCanvas, grid, palette) {
+      if (!targetCanvas || !Array.isArray(grid)) return;
       const pctx = targetCanvas.getContext('2d');
       const size = grid.length || 12;
       const cell = targetCanvas.width / size;
@@ -1233,7 +1226,7 @@
         for (let x = 0; x < size; x++) {
           const ch = row[x];
           if (!ch || ch === '0') continue;
-          pctx.fillStyle = palette[ch] || ch;
+          pctx.fillStyle = (palette && palette[ch]) || ch;
           pctx.fillRect(Math.floor(x * cell), Math.floor(y * cell), Math.ceil(cell), Math.ceil(cell));
         }
       }
@@ -1242,6 +1235,8 @@
     function drawWorld() {
       if (canvas.width === 0 || canvas.height === 0) return;
       const room = getCurrentRoom();
+      if (!room) return;
+
       const theme = getThemeInfo(room.themeId);
       const isDark = theme.id === 'gameroom';
       const scale = getWorldScale();
@@ -1249,7 +1244,7 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // 画面全体を壁・床色で塗りつぶし（上下黒帯なし）
+      // 画面全体を壁・床色で塗りつぶし
       ctx.fillStyle = theme.wall;
       ctx.fillRect(0, 0, canvas.width, floorY);
 
@@ -1263,7 +1258,6 @@
       const viewWorldH = canvas.height / scale;
       const floorWorldY = floorY / scale;
 
-      // 壁・床ワールド領域
       ctx.fillStyle = theme.wall;
       ctx.fillRect(0, 0, WORLD_WIDTH, floorWorldY);
 
@@ -1274,7 +1268,6 @@
         ctx.restore();
       }
 
-      // 窓
       for (let wx = 170; wx < WORLD_WIDTH - 220; wx += 450) {
         ctx.fillStyle = isDark ? '#141124' : '#D6F0FA';
         ctx.fillRect(wx, 58, 124, 96);
@@ -1289,7 +1282,6 @@
         ctx.stroke();
       }
 
-      // 部屋プレート
       ctx.fillStyle = 'rgba(35, 61, 50, 0.88)';
       ctx.beginPath();
       ctx.roundRect(24, 16, 260, 28, 10);
@@ -1299,7 +1291,6 @@
       ctx.textAlign = 'left';
       ctx.fillText(`${theme.emoji} ${room.floor ? room.floor + ' ' : ''}${room.name}`, 36, 35);
 
-      // となりの部屋へのドア
       const otherRooms = state.rooms.filter((r) => r.id !== room.id);
       if (otherRooms.length > 0) {
         const dx = WORLD_WIDTH - 140;
@@ -1327,7 +1318,6 @@
         ctx.fillText(dText, dx + dw / 2, floorWorldY - dh - 12);
       }
 
-      // 床
       ctx.fillStyle = theme.floor;
       ctx.fillRect(0, floorWorldY, WORLD_WIDTH, viewWorldH - floorWorldY);
       ctx.fillStyle = theme.accent;
@@ -1344,8 +1334,7 @@
 
       const nearest = buildMode ? null : getNearestInteractable();
 
-      // 家具描画（はしごを後ろ、その他を前に）
-      const sortedFurn = [...room.furniture].sort((a, b) => (a.ladder ? -1 : b.ladder ? 1 : 0));
+      const sortedFurn = [...(room.furniture || [])].sort((a, b) => (a.ladder ? -1 : b.ladder ? 1 : 0));
       sortedFurn.forEach((f) => {
         const rectTopY = floorWorldY - (f.yOffset || 0) - f.h;
         const isSelected = buildMode && selectedFurnitureUid === f.uid;
@@ -1353,7 +1342,6 @@
         drawRichFurniture(f, f.x, rectTopY, f.w, f.h, isSelected, isNear);
       });
 
-      // プレイヤーキャラクター描画（大きめ＆立体感）
       const bob = player.onGround ? Math.abs(Math.sin(player.walkPhase)) * 5 : 0;
       const px = player.x;
       const py = floorWorldY - player.y - bob;
@@ -1391,7 +1379,6 @@
       }
       ctx.restore();
 
-      // 名前タグ
       const tag = state.profile.ownerName;
       ctx.font = 'bold 12px "Zen Maru Gothic", sans-serif';
       ctx.textAlign = 'center';
@@ -1408,8 +1395,12 @@
     }
 
     function gameLoop(now) {
-      updateWorld(now);
-      drawWorld();
+      try {
+        updateWorld(now || 0);
+        drawWorld();
+      } catch (err) {
+        console.error(err);
+      }
       requestAnimationFrame(gameLoop);
     }
 
@@ -1520,6 +1511,15 @@
       const grid = state.profile.pixelGrid;
       const pal = state.profile.pixelPalette;
 
+      const renderPixelEditorCells = () => {
+        gridEl.querySelectorAll('div[data-px]').forEach((cell) => {
+          const x = Number(cell.dataset.px);
+          const y = Number(cell.dataset.py);
+          const ch = (grid[y] || '')[x] || '0';
+          cell.style.backgroundColor = ch === '0' ? 'transparent' : (pal[ch] || ch);
+        });
+      };
+
       const paintCell = (x, y) => {
         const rowChars = (grid[y] || '000000000000').split('');
         rowChars[x] = pixelEraserMode ? '0' : activePixelColor;
@@ -1545,15 +1545,6 @@
           gridEl.appendChild(cell);
         }
       }
-
-      const renderPixelEditorCells = () => {
-        gridEl.querySelectorAll('div[data-px]').forEach((cell) => {
-          const x = Number(cell.dataset.px);
-          const y = Number(cell.dataset.py);
-          const ch = (grid[y] || '')[x] || '0';
-          cell.style.backgroundColor = ch === '0' ? 'transparent' : (pal[ch] || ch);
-        });
-      };
 
       renderPixelEditorCells();
       drawPixelGridToCanvas(document.getElementById('pixelPreviewCanvas'), grid, pal);
@@ -1891,7 +1882,6 @@
       showToast('家具を 片付けたよ');
     });
 
-    // プロフィール＆ドット絵家具保存
     document.getElementById('openProfileBtn').addEventListener('click', () => openProfileModal(false));
     document.getElementById('closeProfileModalBtn').addEventListener('click', () => document.getElementById('profileModal').classList.add('hidden'));
     document.getElementById('tabPixelPresetBtn').addEventListener('click', () => switchAvatarSubTab('preset'));
@@ -1939,7 +1929,6 @@
       showToast(`「${worldName}」を ほぞんしたよ！`);
     });
 
-    // 部屋モーダル
     document.getElementById('openAddRoomBtn').addEventListener('click', () => openRoomModal(null));
     document.getElementById('openCustomizeRoomBtn').addEventListener('click', () => openRoomModal(getCurrentRoom()));
     document.getElementById('closeRoomModalBtn').addEventListener('click', () => document.getElementById('roomModal').classList.add('hidden'));
@@ -1999,7 +1988,6 @@
       document.getElementById('roomModal').classList.add('hidden');
     });
 
-    // カード作成
     document.getElementById('quickCreateBtn').addEventListener('click', openCreateCardModal);
     document.getElementById('closeCreateModalBtn').addEventListener('click', () => document.getElementById('createCardModal').classList.add('hidden'));
     document.getElementById('cardPhotoDrop').addEventListener('click', (e) => {
@@ -2064,7 +2052,6 @@
       showToast(newCard.roomIds.length > 0 ? `「${title}」を ほぞんして 飾ったよ！` : `「${title}」を 保管したよ！`);
     });
 
-    // アーカイブ・詳細・飾り付け
     document.getElementById('quickArchiveBtn').addEventListener('click', openArchiveModal);
     document.getElementById('closeArchiveModalBtn').addEventListener('click', () => document.getElementById('archiveModal').classList.add('hidden'));
     document.getElementById('archiveSearchInput').addEventListener('input', renderArchiveCards);
@@ -2087,7 +2074,6 @@
       showToast('きろくを 消しました');
     });
 
-    // コントローラーパッド＆キャンバス操作
     const bindHold = (id, dir) => {
       const b = document.getElementById(id);
       b.addEventListener('pointerdown', () => { holdMoveDir = dir; });
@@ -2113,6 +2099,7 @@
       const wy = ((e.clientY - rect.top) * (canvas.height / rect.height)) / scale;
 
       const room = getCurrentRoom();
+      if (!room) return;
 
       if (buildMode) {
         for (let i = room.furniture.length - 1; i >= 0; i--) {
@@ -2132,7 +2119,6 @@
         return;
       }
 
-      // 通常モード：家具やドアをタップ
       for (const f of room.furniture) {
         const topY = floorWorldY - (f.yOffset || 0) - f.h;
         if (wx >= f.x - 8 && wx <= f.x + f.w + 8 && wy >= topY - 14 && wy <= topY + f.h + 8) {
